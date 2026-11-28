@@ -1,5 +1,20 @@
 # @pluginfinity/cli
 
+## 0.4.1
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @effect/platform-node | dependency | updated | 4.1.5 | 4.1.7 |
+| @effected/cli-kit | dependency | updated | 0.30.1 | 0.33.0 |
+| @effected/config-file | dependency | updated | 0.29.0 | 0.31.1 |
+| @effected/pnpm | dependency | updated | 0.1.1 | 0.1.3 |
+| @effected/walker | dependency | updated | 0.30.0 | 0.32.0 |
+| @effected/xdg | dependency | updated | 0.22.0 | 0.24.0 |
+| @pluginfinity/engine | dependency | updated | 0.4.0 | 0.4.1 |
+| effect | dependency | updated | 4.1.5 | 4.1.7 |
+
 ## 0.4.0
 
 ### Features
