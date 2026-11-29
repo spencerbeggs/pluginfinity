@@ -1,22 +1,23 @@
 ---
 name: persuasion
 description: >-
-  Use when writing or reviewing text meant to change what an agent does: the text a hook adds to the
-  model's context, a deny or block reason, a SKILL.md body or description, or an agent's system prompt.
-  Covers how much force to use (four tiers, and why the plain one is the default), XML tags for injected
-  text, what each hook event can deliver on Claude Code and GitHub Copilot, and templates for SessionStart,
-  PreToolUse and PostToolUse.
+  Use when writing or reviewing text an agent reads: a skill or agent description, a SKILL.md body, an
+  agent's system prompt, or the context, deny or block reason a hook gives the model. Covers how much force
+  to use, sentences that cannot be misread, and fixing pluginfinity lint findings.
+user-invocable: false
 ---
 
 # Writing text that changes what an agent does
 
-Text aimed at an agent works or fails on three things: how much force it uses, how it is structured, and when it arrives. This skill covers the wording. The mechanics of sending it are in the `bash-hooks` skill (the script) and the [hook-events](../hook-events/SKILL.md) skill (what each event can do on each host).
+Text aimed at an agent works or fails on three things: how much force it uses, how it is structured, and when it arrives. This skill covers the wording, wherever the text goes: a skill or agent description, a body, a system prompt, or what a hook adds to the model's context. For hook text, the mechanics of sending it are in bash hooks and scripts (the `hooks` skill's `references/bash.md`) (the script) and the hooks skill (the `hooks` skill's `SKILL.md`) (what each event can do on each host).
 
 ## Start plain
 
 Current Claude models follow a system prompt and injected context closely. Anthropic's prompting guide says that prompts written to stop older models from skipping a tool or skill now make the model overuse it, and that the fix is to soften the language: where you wrote "CRITICAL: You MUST use this tool when…", write "Use this tool when…" ([Anthropic's prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), read 2026-11-25).
 
 So the default is a plain instruction with its reason. Raise the force only when you have seen the plain form ignored, or when ignoring it once does real damage. And where a rule must hold, do not rely on wording at all: have the hook deny or block.
+
+Force is one half of wording. The other is whether a sentence can be misread at all. Read [one fact to a sentence](references/sentences.md) before you write or review a rule, a condition or an exception an agent must not get wrong: it has the sentence rules, where they apply, and the `pluginfinity lint` command that checks them.
 
 ## Four tiers of force
 
@@ -94,23 +95,18 @@ In a SKILL.md or an agent's system prompt, Markdown headings are the structure. 
 
 ## What each hook can deliver
 
-The same script runs on both hosts, and the hook library sends a response only where the host honours it. Where it does not, the hook does nothing, so check the host you care about before you rely on a slot.
+The same script runs on both hosts, and the hook library sends a response only where the host honours it. Where the host does not honour it, the hook does nothing.
 
-| Slot | Send it with | Claude Code | Copilot |
-| :-- | :-- | :-- | :-- |
-| Session start | `hook_context` | Yes | Yes |
-| The user's prompt | `hook_context` on `UserPromptSubmit` | Yes | No |
-| Before a tool call | `hook_context` on `PreToolUse` | Yes | No |
-| Before a tool call, refusing it | `hook_deny "<reason>"` | Yes | Yes |
-| Before a tool call, rewriting it | `hook_allow "<reason>" '<input json>'` | Yes | Yes |
-| After a tool call | `hook_context` on `PostToolUse` | Yes | Yes |
-| When the agent stops | `hook_block "<reason>"` on `Stop` or `SubagentStop` | Yes | Yes |
-| A subagent starting | `hook_context` on `SubagentStart` | Yes | Yes |
+Which answer each host honours on each event is a fact about the hosts, and the `hooks` skill holds it: read what each event can do (the `hooks` skill's `SKILL.md`). Check that table for each host you care about before you rely on a slot. These slots carry text to the model:
 
-A native hook sends the same with `h.context`, `h.deny`, `h.allowWith` and `h.block`. The full table, with the events only Claude Code has, is in the `hook-events` skill.
+- context at session start, on the user's prompt, before a tool call, after a tool call and when a subagent starts
+- a deny reason, or the reason beside a rewritten input, before a tool call
+- a block reason when the agent or a subagent stops
+
+What the table means for wording:
 
 - **A reminder before a tool call reaches Copilot only as a deny.** If the text matters on both hosts, either deny with the reason, or move the reminder to `PostToolUse`.
-- **`hook_system_message` is for the user, not the model.** It is shown in the transcript and is not added to context, and only on Claude Code.
+- **`hook_system_message` is for the user, not the model.** The host shows it in the transcript and does not add it to context.
 - **Name tools as the host spells them.** The Copilot model sees `view` and `bash`, not `Read` and `Bash`. In a hook, build the name with `hook_tool_name Read`; in a skill or agent body, write a `{{tool Read}}` token.
 
 ### Session start
@@ -156,7 +152,7 @@ The teaching slot: the agent has just seen what its action did.
 
 - **Say nothing on success.** Send `hook_noop`. Praise is noise.
 - **Tier 3 or 4 for a first slip.** The work is done; redoing it is rarely worth it.
-- **Escalate on repeats, once.** If the same slip happens again in the session, the second reminder can be tier 2. Keep the count in a file under the plugin's data directory, keyed by session: the `bash-hooks` skill's scripts reference covers state for a script, and a native hook has `h.dataDir` and `h.writeFile`.
+- **Escalate on repeats, once.** If the same slip happens again in the session, the second reminder can be tier 2. Keep the count in a file under the plugin's data directory, keyed by session: scripts outside hooks (the `hooks` skill's `references/scripts.md`) covers state for a script, and a native hook has `h.dataDir` and `h.writeFile`.
 - **Do not send the same text every time.** An agent discounts a line it has seen five times. After the escalation, stop.
 
 ## Skill bodies, descriptions and agent prompts
@@ -190,7 +186,7 @@ Meincke et al. (2025) tested Cialdini's principles on language models across abo
 4. **Does it say what to do**, not only what was wrong?
 5. **Tier 2: is the exception named?** Tier 3: does it say no action is needed?
 6. **Is injected text in one tag** whose name says what it is?
-7. **Does the slot exist on both hosts?** Check the table; move or duplicate the text where Copilot drops it.
+7. **Does the slot exist on both hosts?** Check the `hooks` skill's event table. Move or duplicate the text where Copilot drops it.
 8. **Are tool names spelled for the host** that will read them?
 9. **Do the plugin's hooks agree with each other** and with its skills? Session start saying one tool and a later reminder saying another cancels both.
 10. **Is success silent?**

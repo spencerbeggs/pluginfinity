@@ -26,17 +26,19 @@ sources:
     title: The library
 generated:
   by: okfit/claude-code
-  at: 2026-11-25T21:50:47Z
+  at: 2026-11-29T20:13:38Z
 verified:
   - by: human:spencer
     at: 2026-11-25T21:50:47Z
+  - by: human:spencer
+    at: 2026-11-29T20:13:38Z
 x-okfit-integrity:
   generated:
-    body: 524f2b577b45fe5e
+    body: 17291a543e19f399
   verified:
     by: human:spencer
-    at: 2026-11-25T21:50:47Z
-    content: 35a8dae8d34670fc
+    at: 2026-11-29T20:13:38Z
+    content: c8105f92daaae162
 ---
 
 # The native hook library is a Zig package at the repository root
@@ -58,7 +60,7 @@ x-okfit-integrity:
 
 - The repository root holds two build systems. Zig sees only the paths the manifest lists; pnpm and Turborepo do not see Zig.
 - The package has no release of its own. A plugin pins a commit of this repository by hash, and the manifest's `version` is `0.0.0`.
-- The library follows Zig's standard library closely, and that library changed a great deal by 0.17. A Zig upgrade is a library change, and the companion plugin's `native-hooks` skill carries a reference for the 0.17 spellings.
+- The library follows Zig's standard library closely, and that library changed a great deal by 0.17. A Zig upgrade is a library change, and the companion plugin's `hooks` skill carries a reference for the 0.17 spellings.
 - CI has no Zig yet, so the test that runs the built library against the event schemas is skipped there.
 - The whole surface is experimental and its API will change.
 

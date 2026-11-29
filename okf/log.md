@@ -1,5 +1,21 @@
 # Log
 
+## 2026-11-29
+
+* Updated @pluginfinity/core
+* Updated @pluginfinity/engine
+* Added A build notes what a plugin spends over its listing and preload budgets
+* Updated Agent frontmatter across hosts
+* Added Copilot CLI skill listing budget, and agent skill preload on both hosts, 2026-11-29
+* Added Sentence rules and how well a model reads a skill page, 2026-11-29
+* Updated The native hook library is a Zig package at the repository root
+* Updated The pluginfinity command line
+* Updated dogfood plugin fixture
+* Updated pluginfinity companion plugin
+* Updated pluginfinity first release
+* Added pluginfinity lint checks the prose of skills and agents against sentence rules, and never fails by default
+* Updated pluginfinity_hooks, the Zig hook library
+
 ## 2026-11-25
 
 * Updated @pluginfinity/cli

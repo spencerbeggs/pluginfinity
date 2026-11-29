@@ -49,4 +49,4 @@ files: ["share/"],
 
 ## The launcher
 
-Write the launcher on the server library, which finds the project and the package manager on each host. The functions, the rules a launcher must keep and how to test one are in the `bash-hooks` skill's [scripts outside hooks](${CLAUDE_PLUGIN_ROOT}/skills/bash-hooks/references/scripts.md#server-launchers). Every server field and the per-host overrides are in [the config](config.md), and what each host does with a field is in [what each host gets](targets.md#servers).
+Write the launcher on the server library, which finds the project and the package manager on each host. The functions, the rules a launcher must keep and how to test one are in the `hooks` skill's [scripts outside hooks](${CLAUDE_PLUGIN_ROOT}/skills/hooks/references/scripts.md#server-launchers). Every server field and the per-host overrides are in [the config](config.md), and what each host does with a field is in [what each host gets](targets.md#servers).

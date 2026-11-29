@@ -4,6 +4,8 @@ import type { KnownTargetId } from "@pluginfinity/targets";
 import type { PlatformError } from "effect";
 import { Effect, FileSystem, Path, Schema } from "effect";
 import { mapHostBlocks } from "./body.js";
+import type { SkillBudget } from "./budget.js";
+import { wordCount } from "./budget.js";
 import {
 	decodeComponent,
 	frontmatterText,
@@ -144,6 +146,8 @@ export interface RenderedSkill {
 	readonly files: ReadonlyArray<EmittedFile>;
 	/** Each about `skills/<name>/SKILL.md`, in the order met. */
 	readonly notes: ReadonlyArray<BuildNote>;
+	/** What the built skill costs on this target. */
+	readonly budget: SkillBudget;
 }
 
 /**
@@ -213,12 +217,10 @@ export const renderSkill = (
 		const yaml = yield* frontmatterText({ name: skill.name, description, ...rest }, skill);
 		const dir = path.dirname(skill.path);
 		const out = `${target.skills.dir}/${skill.name}`;
+		const builtBody = appendSections("text" in rendered ? rendered.text : "", mapped.sections);
+		const content = `---\n${yaml}---\n${builtBody}`;
 		const files: Array<EmittedFile> = [
-			{
-				path: `${out}/SKILL.md`,
-				content: `---\n${yaml}---\n${appendSections("text" in rendered ? rendered.text : "", mapped.sections)}`,
-				mode: (yield* fs.stat(skill.path)).mode & 0o777,
-			},
+			{ path: `${out}/SKILL.md`, content, mode: (yield* fs.stat(skill.path)).mode & 0o777 },
 		];
 		for (const file of skill.files) {
 			const absolute = path.join(dir, file);
@@ -245,5 +247,16 @@ export const renderSkill = (
 		}
 		const source = `skills/${skill.name}/SKILL.md`;
 		const notes = mapped.drops.map(({ field, kind }) => ({ target: id, path: source, kind, name: field }));
-		return { files, notes };
+		// A host that keeps when_to_use lists it after the description; one that folds it in has no such field left.
+		const whenToUse = mapped.fields.when_to_use;
+		const budget: SkillBudget = {
+			name: skill.name,
+			listing:
+				(typeof description === "string" ? description.length : 0) +
+				(typeof whenToUse === "string" ? whenToUse.length : 0),
+			listed: mapped.fields["disable-model-invocation"] !== true,
+			lines: content.split("\n").length - 1,
+			words: wordCount(builtBody),
+		};
+		return { files, notes, budget };
 	});

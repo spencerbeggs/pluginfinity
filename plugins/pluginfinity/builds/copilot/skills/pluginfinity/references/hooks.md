@@ -9,16 +9,25 @@ a hook fails, and what ships. It is the same for a bash hook and a native one.
 
 | For | Read |
 | :-- | :-- |
-| Which event to use, and what it receives and may answer on each host | the `hook-events` skill |
-| Writing a bash hook | the `bash-hooks` skill, with the bash hook library (the `bash-hooks` skill's `references/library.md`) and testing hooks with bats (the `bash-hooks` skill's `references/testing.md`) |
-| Writing a native hook | the `native-hooks` skill, with its API (the `native-hooks` skill's `references/api.md`) |
+| Which event to use, and what it receives and may answer on each host | the `hooks` skill, whose `SKILL.md` holds the event tables |
+| Writing a bash hook | bash hooks and scripts (the `hooks` skill's `references/bash.md`), with the bash hook library (the `hooks` skill's `references/bash-library.md`) and testing hooks with bats (the `hooks` skill's `references/bash-testing.md`) |
+| Writing a native hook | writing a native hook (the `hooks` skill's `references/native.md`), with its API (the `hooks` skill's `references/native-api.md`) |
 
 ```ts
 hooks: {
   SessionStart: [{ script: "hooks/session-start.sh", timeout: 5 }],
-  PreToolUse: [{ matcher: "Bash", command: 'bash "${PLUGIN_ROOT}/hooks/guard.sh" --quiet' }],
+  PreToolUse: [
+    { matcher: "Bash", command: 'bash "${PLUGIN_ROOT}/hooks/guard.sh" --quiet' },
+    { matcher: "Write", binary: "hooks/bin/guard", timeout: 5, failClosed: true },
+  ],
+  Stop: [{ prompt: "Did the tests run? $ARGUMENTS", fallback: "omit" }],
 },
 ```
+
+- **`script` is the default.** It runs a bash script on the hook library, which adapts one script to both hosts.
+- **`binary` runs a prebuilt native program.** pluginfinity does not compile it.
+- **`command` is a shell string as written.** Nothing adapts it to the host.
+- **Never write a hooks file.** The build writes one for each host. See [what ships](#what-ships).
 
 ## Entries
 
@@ -38,7 +47,7 @@ hooks: {
 | `asyncRewake` | `script`, `command` and `binary` only. Runs in the background and may wake the agent: a script calls `hook_rewake "<message>"` |
 | `shell` | `command` only: `"bash"` or `"powershell"` |
 
-An entry has exactly one handler: `script`, `command`, `binary`, `http`, `mcpTool`, `prompt` or `agent`. A `binary` entry runs a prebuilt native program, one file per platform; the `native-hooks` skill covers it.
+An entry has exactly one handler: `script`, `command`, `binary`, `http`, `mcpTool`, `prompt` or `agent`. A `binary` entry runs a prebuilt native program, one file per platform; writing a native hook (the `hooks` skill's `references/native.md`) covers it.
 
 ### Handlers only Claude Code runs
 
@@ -159,7 +168,7 @@ pluginfinity writes the hooks file itself: `hooks/hooks.json` on Claude Code and
 
 ## Events a host lacks
 
-Which events each host runs, what each receives and what it may answer are in the `hook-events` skill. Two
+Which events each host runs, what each receives and what it may answer are in the `hooks` skill. Two
 things about them are config:
 
 - An event a host lacks fails the build unless every entry for it sets `fallback: "omit"`, which skips it there

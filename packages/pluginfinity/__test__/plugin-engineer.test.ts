@@ -3,7 +3,8 @@ import { fileURLToPath } from "node:url";
 import { assert, describe, it } from "@effect/vitest";
 
 const BUILDS = fileURLToPath(new URL("../../../plugins/pluginfinity/builds/", import.meta.url));
-const SKILLS = ["pluginfinity", "bash-hooks", "hook-events", "persuasion"];
+const SKILLS = ["pluginfinity", "hooks"];
+const FORMER = ["bash-hooks", "hook-events", "native-hooks", "skill-authoring", "agent-authoring"];
 const READ_FIRST = "Before you act, read these skills";
 
 /** Where each host's build puts its agents; Copilot nests them under com.github.copilot/. */
@@ -17,16 +18,13 @@ const agent = (host: "claude" | "copilot"): string => {
 };
 
 describe("plugin-engineer builds", () => {
-	it("claude preloads the four skills and has no read-first block", () => {
-		const text = agent("claude");
-		for (const skill of SKILLS) assert.match(text, new RegExp(`^\\s+- ${skill}$`, "m"), skill);
-		assert.notInclude(text, READ_FIRST);
-	});
-
-	it("copilot is told to read the four skills, since it cannot preload them", () => {
-		const text = agent("copilot");
-		assert.include(text, READ_FIRST);
-		for (const skill of SKILLS) assert.include(text, skill);
+	it("both builds preload the two routers and neither has a read-first block", () => {
+		for (const host of ["claude", "copilot"] as const) {
+			const text = agent(host);
+			for (const skill of SKILLS) assert.match(text, new RegExp(`^\\s+- ${skill}$`, "m"), `${host}: ${skill}`);
+			assert.notInclude(text, READ_FIRST, host);
+			for (const skill of FORMER) assert.notInclude(text, skill, `${host}: names the merged skill ${skill}`);
+		}
 	});
 
 	it("both builds carry the never-edit-builds rule", () => {

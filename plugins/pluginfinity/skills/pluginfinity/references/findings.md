@@ -7,7 +7,8 @@ exits 64.
 
 ## Notes are not findings
 
-`build`, `build --check` and `validate` also list notes: what a host dropped, degraded or omitted. A note
+`build`, `build --check` and `validate` also list notes: what a host dropped, degraded or omitted, and each
+budget the plugin is over on that host. A note
 never fails a command or changes its exit code. For people, each target's `✓` line is followed by one
 line per file with notes, `· <path>: <kind> <names>; <kind> <names>`. Under `--agent` or `--ci`, each
 entry of `builds` or `validations` carries a `notes` array of `{ "path", "kind", "name" }`.
@@ -15,10 +16,10 @@ entry of `builds` or `validations` carries a `notes` array of `{ "path", "kind",
 | Kind | Means | What to do |
 | :-- | :-- | :-- |
 | `dropped` | The host has no such field, so the build left it out. `name` is the field, or `<origin>.<server>.<field>` for a server field under `config` | Nothing, if expected. If the host needs it, set that host's own field in the component's `targets` block |
-| `degraded` | The field was moved into another form: a `description` suffix (`when_to_use`, `paths`) or a body section (`skills`) | Nothing. For a description suffix, setting `targets.<id>.description` writes that host's description yourself and clears the note; a body section is reported either way |
+| `degraded` | The field was moved into another form: a `description` suffix (`when_to_use`, `paths`) | Nothing. For a description suffix, setting `targets.<id>.description` writes that host's description yourself and clears the note; a body section is reported either way |
 | `tool-dropped` | The host has no name for the tool: a Claude-only tool, another plugin's MCP tool, or this plugin's MCP tool on a server that host does not declare | Check the name. For this plugin's own tools write `mcp__plugin_<plugin>_<server>__<tool>`; see [what each host gets](targets.md#tools) |
 | `hook-matcher-runtime` | The host ignores the entry's `matcher` for that event, so the hook library applies it at run time through `PLUGINFINITY_MATCHER`. `name` is the event | Nothing for a `script` entry that sources `hook.sh` or a `binary` built on the native library. A plain `command` entry gets no enforcement, although this note is still listed: make it a `script` entry |
-| `hook-output-ignored` | A script calls `hook_context` or `hook_system_message` on an event where the host ignores that output. `name` is `<Event>:<helper>`; the scan is best effort | Use an event or helper the host honours, or accept that the host shows nothing. See the `hook-events` skill |
+| `hook-output-ignored` | A script calls `hook_context` or `hook_system_message` on an event where the host ignores that output. `name` is `<Event>:<helper>`; the scan is best effort | Use an event or helper the host honours, or accept that the host shows nothing. See the event table in the `hooks` skill |
 | `hook-omitted` | The host lacks the event and every entry sets `fallback: "omit"` | Nothing, if the hook is optional on that host |
 | `monitor-omitted` | The host has no monitors (Copilot), so the monitor was left out. `name` is the monitor | Nothing, if the monitor is optional. Keep anything the plugin depends on in a hook or skill |
 | `env-shell-unsupported` | The config declares `env`, and the host passes no session values to the model's shell (Copilot). `name` is `env` | Nothing in the config. Have the model run a skill script that sources `env.sh` instead of reading a variable in its own shell; see [session env](session-env.md#what-the-models-shell-sees) |
@@ -27,6 +28,11 @@ entry of `builds` or `validations` carries a `notes` array of `{ "path", "kind",
 | `hook-matcher-regex` | A `SessionStart` regex matcher matches `startup` but not `new`, and the build does not rewrite a regex. `name` is `SessionStart <matcher>` | Add `new` to the regex, or write the matcher as a `\|` list, which the build widens |
 | `hook-matcher-native-regex` | A `binary` hook has a regular-expression matcher on an event where the host ignores matchers (Copilot on `SessionStart`, `SessionEnd`, `SubagentStop`). The native library applies it only when the hooks were built with regex support, which the build cannot see. `name` is `<Event> <matcher>` | Build the hooks with `addHooks(.{ .regex = true })`, or write the matcher as a `\|` list. Otherwise the hook runs for every value there and says so in `error.log` |
 | `hook-field-dropped` | A hook entry sets `if`, `statusMessage`, `async`, `asyncRewake` or `shell`, and the host's hooks file has no place for it (Copilot). `name` is `<Event> <field>` | Nothing, if the hook is correct without it. A hook that relied on `if` must check the tool call itself, since it now runs on every matcher hit |
+| `description-long` | A skill the model may load lists more than 300 characters on this host: its `description`, plus `when_to_use` where the host keeps that field or folds it in. `name` is the count and the budget | Shorten it, then check it still triggers. See [plugin structure](structure.md#descriptions) |
+| `body-long` | A built `SKILL.md` is over 500 lines | Move detail into `references/` and name each file in the body with the condition for reading it |
+| `preload-over-budget` | The skills an agent lists in `skills` come to more than 6,000 words of body, loaded at every start | Preload the router and leave the rest to be read when needed |
+| `listing-over-budget` | The plugin's model-invocable skills list more than 3,000 characters between them. On `config` | Merge skills that share a moment into one router, and shorten what is left |
+| `skills-over-budget` | The plugin has more than 8 model-invocable skills. On `config` | Merge them; see [plugin structure](structure.md#when-a-new-skill-is-warranted) |
 
 `path` is the source file (`agents/<name>.md`, `skills/<name>/SKILL.md`, or, for `hook-output-ignored` and `env-wait-timeout` only, a hook script), or `config` for hooks, servers, monitors and session env.
 

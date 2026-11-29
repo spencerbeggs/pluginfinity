@@ -14,6 +14,7 @@ const FLAGS: ReadonlyArray<readonly [args: ReadonlyArray<string>, flags: Readonl
 	[["build"], ["--target", "--all", "--check", "--config"]],
 	[["validate"], ["--target", "--all", "--config", "--no-host"]],
 	[["doctor"], ["--all", "--config", "--strict"]],
+	[["lint"], ["--all", "--config", "--max", "--advisory"]],
 ];
 
 describe("every command's help", () => {
@@ -280,6 +281,74 @@ describe("build and validate", () => {
 				const result = yield* runCli(["build", "--config", "plugins/a/pluginfinity.config.ts", "--human"], { cwd });
 				assert.strictEqual(result.code, 0);
 				assert.include(result.stdout[0] ?? "", `${cwd}/plugins/a/builds/claude`);
+			}),
+		);
+	});
+});
+
+const LINTED_TREE = {
+	"pluginfinity.config.ts": BOTH_TARGETS,
+	"package.json": PACKAGE_JSON,
+	"skills/alpha/SKILL.md":
+		"---\nname: alpha\ndescription: Use when testing.\n---\n\nRun the build; read the notes. The file is copied.\n",
+};
+
+describe("lint", () => {
+	layer(NodeServices.layer)((it) => {
+		it.effect("prints each file's findings and a total for people, counting advisories, exit 0", () =>
+			Effect.gen(function* () {
+				const cwd = yield* writeTree(LINTED_TREE);
+				const result = yield* runCli(["lint", "--human"], { cwd });
+				assert.strictEqual(result.code, 0);
+				assert.deepStrictEqual(result.stdout, [
+					"skills/alpha/SKILL.md: 1 findings, 1 advisory, 10 words",
+					"  6:14 semicolon ;",
+					"1 findings and 1 advisory in 1 files, 10 words",
+				]);
+			}),
+		);
+
+		it.effect("--advisory lists the advisory findings too", () =>
+			Effect.gen(function* () {
+				const cwd = yield* writeTree(LINTED_TREE);
+				const result = yield* runCli(["lint", "--advisory", "--human"], { cwd });
+				assert.include(result.stdout, "  6:41 passive-voice is copied (advisory)");
+			}),
+		);
+
+		it.effect("prints one JSON object for an agent, with every finding and the totals", () =>
+			Effect.gen(function* () {
+				const cwd = yield* writeTree(LINTED_TREE);
+				const result = yield* runCli(["lint", "--agent"], { cwd });
+				assert.strictEqual(result.code, 0);
+				const report = JSON.parse(result.stdout.join("\n"));
+				assert.strictEqual(report.ok, true);
+				assert.deepStrictEqual(report.totals, { files: 1, words: 10, findings: 1, advisories: 1 });
+				assert.strictEqual(report.max, null);
+				assert.strictEqual(report.files[0].path, "skills/alpha/SKILL.md");
+				assert.deepStrictEqual(
+					report.files[0].findings.map((finding: { rule: string }) => finding.rule),
+					["semicolon", "passive-voice"],
+				);
+			}),
+		);
+
+		it.effect("--max exits 1 only when findings exceed it, and never counts advisories", () =>
+			Effect.gen(function* () {
+				const cwd = yield* writeTree(LINTED_TREE);
+				const over = yield* runCli(["lint", "--max", "0", "--agent"], { cwd });
+				assert.strictEqual(over.code, 1);
+				assert.strictEqual(JSON.parse(over.stdout.join("\n")).ok, false);
+				const within = yield* runCli(["lint", "--max", "1", "--agent"], { cwd });
+				assert.strictEqual(within.code, 0);
+			}),
+		);
+
+		it.effect("a negative --max is a usage error, exit 64", () =>
+			Effect.gen(function* () {
+				const cwd = yield* writeTree(LINTED_TREE);
+				const result = yield* runCli(["lint", "--max", "-1"], { cwd });
+				assert.strictEqual(result.code, 64);
 			}),
 		);
 	});

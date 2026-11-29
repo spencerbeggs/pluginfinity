@@ -9,7 +9,7 @@ When the plugin folder is not a workspace package, run pluginfinity from the rep
 folder as `[path]`: `pluginfinity build plugin`, `pluginfinity build --check plugin`. `pnpm exec` inside a
 folder with no `package.json` of its own fails with `ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL`.
 
-Write the config by hand, from the fields below. `pluginfinity plugin add` is a stub today: it checks its
+Write the config by hand, from the fields below. `pluginfinity plugin add` and `pluginfinity init` are stubs today: each checks its
 flags and fails with `NotImplemented`, so a migration writes the config itself too.
 
 ```ts

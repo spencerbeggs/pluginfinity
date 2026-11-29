@@ -14,6 +14,7 @@ import { Command } from "effect/cli";
 import { buildCommand } from "../commands/build.js";
 import { doctorCommand } from "../commands/doctor.js";
 import { initCommand } from "../commands/init.js";
+import { lintCommand } from "../commands/lint.js";
 import { logsCommand } from "../commands/logs.js";
 import { pluginCommand } from "../commands/plugin.js";
 import type { LaunchFacts } from "../commands/shared.js";
@@ -40,6 +41,7 @@ const root = (launch: LaunchFacts) =>
 			pluginCommand,
 			buildCommand(launch),
 			validateCommand(launch),
+			lintCommand(launch),
 			doctorCommand(launch),
 			logsCommand(launch),
 		]),

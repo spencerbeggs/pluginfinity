@@ -21,11 +21,11 @@ hold prompts and tool inputs in plaintext, so unset it after a debugging session
 
 | From | Calls | Covered in |
 | :-- | :-- | :-- |
-| A bash hook | `hook_log`, `hook_debug` | the `bash-hooks` skill's [library](${CLAUDE_PLUGIN_ROOT}/skills/bash-hooks/references/library.md) |
-| A native hook | `h.log`, `h.debug` | the `native-hooks` skill's [API](${CLAUDE_PLUGIN_ROOT}/skills/native-hooks/references/api.md#logging) |
-| A server launcher | `server_log`, `server_debug` | the `bash-hooks` skill's [scripts outside hooks](${CLAUDE_PLUGIN_ROOT}/skills/bash-hooks/references/scripts.md#server-launchers) |
+| A bash hook | `hook_log`, `hook_debug` | the `hooks` skill's [bash library](${CLAUDE_PLUGIN_ROOT}/skills/hooks/references/bash-library.md) |
+| A native hook | `h.log`, `h.debug` | the `hooks` skill's [native API](${CLAUDE_PLUGIN_ROOT}/skills/hooks/references/native-api.md#logging) |
+| A server launcher | `server_log`, `server_debug` | the `hooks` skill's [scripts outside hooks](${CLAUDE_PLUGIN_ROOT}/skills/hooks/references/scripts.md#server-launchers) |
 | A monitor | `monitor_log`, `monitor_debug` | [monitors](monitors.md) |
-| A skill script | `script_log`, `script_debug` | the `bash-hooks` skill's [scripts outside hooks](${CLAUDE_PLUGIN_ROOT}/skills/bash-hooks/references/scripts.md#logging-from-a-skill-script) |
+| A skill script | `script_log`, `script_debug` | the `hooks` skill's [scripts outside hooks](${CLAUDE_PLUGIN_ROOT}/skills/hooks/references/scripts.md#logging-from-a-skill-script) |
 
 Never write a log file of your own, and never log to stdout: a hook's stdout is its answer, a server's is its
 protocol and a monitor's is what the model reads.
@@ -47,7 +47,7 @@ protocol and a monitor's is what the model reads.
 
 With the switch set, a hook written on either library logs its raw input as an `input:` line and, when it
 exits, its result as one `outcome:` line. The bash library's outcomes and what each means are in its
-[library](${CLAUDE_PLUGIN_ROOT}/skills/bash-hooks/references/library.md#when-a-script-fails) reference.
+[library](${CLAUDE_PLUGIN_ROOT}/skills/hooks/references/bash-library.md#when-a-script-fails) reference.
 
 A plugin from an earlier pluginfinity that reads a different log file or sets a different debug variable
 needs updating to these.

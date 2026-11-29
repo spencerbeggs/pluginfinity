@@ -37,10 +37,10 @@ sources:
     title: The doctor smoke test that runs inside the fixture
 generated:
   by: okfit/claude-code
-  at: 2026-11-25T22:36:21Z
+  at: 2026-11-29T20:15:16Z
 x-okfit-integrity:
   generated:
-    body: a6382ee33e162ee3
+    body: ed5570cd90b97773
 ---
 
 # dogfood plugin fixture
@@ -77,7 +77,7 @@ The `env` block declares `PFDOG_COLOR` and `PFDOG_SHAPE` (both set by the setup 
 
 Where a step needs a subagent, hook-eval delegates to `eval-subagent`, a neutral agent (`tools: Read, Bash`, `model: inherit`, no skills preloaded or listed) whose only context is what the hooks inject, so a quoted prompt or context shows hook output and nothing else. It is for hook-eval runs only, and a build test checks it builds to both hosts without skills.[^eval-subagent]
 
-hook-eval's Step A checks the companion plugin, which the debug scripts now load: A1 that the `plugin-engineer` agent is listed, A2 that the three hook and script skills (`bash-hooks`, `native-hooks`, `hook-events`) are listed, A3 the `paths` behaviour (on Claude, read a file matching `bash-hooks`'s globs and record whether the skill was invoked; the expectation is no automatic injection, and on Copilot the globs sit in the skill description), and A4 that `plugin-engineer` is delegated to and names its skills.
+hook-eval's Step A checks the companion plugin, which the debug scripts now load: A1 that the `plugin-engineer` agent is listed, A2 that its three skills (`pluginfinity`, `hooks`, `persuasion`) are listed, A3 loading by description (that `hooks` is available, is not injected automatically, and whether it was invoked), and A4 that `plugin-engineer` is delegated to and names its skills.
 
 ## Status
 

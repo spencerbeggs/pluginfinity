@@ -35,16 +35,19 @@ sources:
     resource: https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference
     title: GitHub Copilot CLI plugin reference (GitHub Docs)
     last_modified: 2026-10-02T00:00:00Z
+  - id: copilot-cli-changelog
+    resource: https://raw.githubusercontent.com/github/copilot-cli/main/changelog.md
+    title: GitHub Copilot CLI changelog
   - id: vscode-custom-agents
     resource: https://code.visualstudio.com/docs/copilot/customization/custom-agents
     title: Custom agents in VS Code
     last_modified: 2026-10-02T00:00:00Z
 generated:
   by: okfit/claude-code
-  at: 2026-10-02T22:08:02Z
+  at: 2026-11-29T20:15:16Z
 x-okfit-integrity:
   generated:
-    body: 52f0d327ca748352
+    body: 80bbb3efc724b434
 ---
 
 # Agent frontmatter across hosts
@@ -81,7 +84,7 @@ Copilot column: "cloud" is the GitHub.com reference[^copilot-custom-agents-confi
 | `reasoningEffort` | Not documented | CLI: e.g. `"low"`, `"medium"`, `"high"`[^copilot-cli-command-reference] | |
 | `permissionMode` | `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions`, `plan`, `manual`[^claude-code-subagents] | Not documented | |
 | `maxTurns` | Max agentic turns[^claude-code-subagents] | Not documented | |
-| `skills` | Skills preloaded into context at startup; full content injected[^claude-code-subagents] | Not documented | |
+| `skills` | Skills preloaded into context at startup; full content injected[^claude-code-subagents] | CLI: loads skill content into the agent's context at startup, since 1.0.22[^copilot-cli-changelog] | [Measured](../measurements/copilot-skill-budget.md) on a plugin agent under 1.0.117 |
 | `mcpServers` | Server names or inline configs[^claude-code-subagents] | Not documented | Claude Code spelling |
 | `mcp-servers` | Not documented | Object; same schema as `~/.copilot/mcp-config.json` (CLI); not used in VS Code and other IDEs (cloud)[^copilot-custom-agents-config][^copilot-cli-command-reference] | Copilot spelling; `stdio` maps to the cloud agent's `local` type[^copilot-custom-agents-config] |
 | `hooks` | Lifecycle hooks scoped to the subagent[^claude-code-subagents] | VS Code (preview): hooks scoped to the agent, Local harness only[^vscode-custom-agents] | |
@@ -142,3 +145,4 @@ Copilot CLI lets a plugin-shipped agent declare its own `mcp-servers`, and expan
 [^copilot-cli-command-reference]: <https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference>
 [^copilot-cli-plugin-reference]: <https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference>
 [^vscode-custom-agents]: <https://code.visualstudio.com/docs/copilot/customization/custom-agents>
+[^copilot-cli-changelog]: <https://raw.githubusercontent.com/github/copilot-cli/main/changelog.md>

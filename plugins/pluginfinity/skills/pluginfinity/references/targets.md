@@ -58,7 +58,7 @@ Copilot:
 | `tools` | Translated to Copilot's aliases; see below |
 | `model` | A full model ID is kept; `inherit` is dropped, since Copilot inherits when no model is set; the aliases `sonnet`, `opus`, `haiku` and `fable` are unresolved, so set a model ID under `targets.copilot` |
 | `effort` | Written as `reasoningEffort` for `low`, `medium` and `high`; `xhigh` and `max` are unresolved |
-| `skills` | Appended to the body as a `## Skills` list |
+| `skills` | Kept; Copilot CLI 1.0.22 and later preloads each skill |
 | `mcpServers` | Unresolved: set `mcp-servers` under `targets.copilot` instead |
 | Every other field | Dropped |
 

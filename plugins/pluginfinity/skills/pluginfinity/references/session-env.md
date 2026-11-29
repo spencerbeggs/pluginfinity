@@ -17,7 +17,7 @@ Do not use it for:
 
 - **A fact in the event.** Read the payload with `hook_input`, or `h.input` in a native hook; it is fresher than anything stored.
 - **Persistent state.** Values belong to one session and start again with the next. Keep caches and history
-  in the data directory; see the State section of the `bash-hooks` skill's scripts reference.
+  in the data directory; see [state](pluginfinity://skill/hooks/references/scripts.md#state) in the `hooks` skill.
 - **Secrets.** Values sit in plain files under the state directory and, on Claude Code, in the shell the model
   runs commands in.
 - **Several lines.** A value is one line; a value holding a newline is refused.
