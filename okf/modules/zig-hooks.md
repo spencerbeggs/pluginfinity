@@ -39,17 +39,19 @@ sources:
     title: The library's README
 generated:
   by: okfit/claude-code
-  at: 2026-11-25T22:36:21Z
+  at: 2026-11-29T20:13:38Z
 verified:
   - by: human:spencer
     at: 2026-11-25T21:50:47Z
+  - by: human:spencer
+    at: 2026-11-29T20:13:38Z
 x-okfit-integrity:
   generated:
-    body: 92b6413a3f9f615e
+    body: cfc99fc382b4ff6c
   verified:
     by: human:spencer
-    at: 2026-11-25T21:50:47Z
-    content: fdfcc229dd9ea525
+    at: 2026-11-29T20:13:38Z
+    content: 6980fe7c044bc32a
 ---
 
 # pluginfinity_hooks, the Zig hook library
@@ -65,7 +67,7 @@ The library a plugin author links to write a hook as a native program ([decision
 - **`zig/src/events.zig`.** One type per hook event and per tool input, for `h.as` and `h.toolInput`. It is generated from the hook event schemas in [`@pluginfinity/core`](core.md) by `pnpm --filter @pluginfinity/core hook-io:zig`; never edit it by hand.[^events-zig][^zig-generator]
 - **`zig/src/entry.zig`.** The root of every hook executable, compiled for size; it calls the author's `main`.[^entry]
 - **`zig/src/regex_on.zig` and `regex_off.zig`.** The matcher behind the `regex` option, and the stub that declines every pattern without it.
-- **`zig/examples/guard` and `zig/examples/recipes`.** Two example plugins. The second holds the sources of the five recipes the companion plugin's `native-hooks` skill prints.
+- **`zig/examples/guard` and `zig/examples/recipes`.** Two example plugins. The second holds the sources of the five recipes the companion plugin's `hooks` skill prints in `references/native-recipes.md`.
 - **`zig/test/responder.zig`.** A hook that sends whichever response its input asks for, which the contract test drives.[^responder]
 
 ## Rules

@@ -1,4 +1,4 @@
-// The recipes in the native-hooks skill, as one plugin. A test keeps the skill's
+// The native recipes in the hooks skill, as one plugin. A test keeps the skill's
 // code blocks identical to these files, and `zig build test` runs every recipe's tests.
 // Build the binaries first: `zig build -p hooks`, then `pluginfinity build`.
 export default {

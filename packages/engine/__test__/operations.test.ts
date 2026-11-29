@@ -1434,7 +1434,7 @@ describe("build with agents", () => {
 		);
 
 		it.effect(
-			"copilot gets aliased tools, its MCP spelling, no Claude-only tools, no inherit model or color, and skills as a section",
+			"copilot gets aliased tools, its MCP spelling, no Claude-only tools, no inherit model or color, and keeps skills",
 			() =>
 				Effect.gen(function* () {
 					const root = yield* agentPlugin();
@@ -1450,16 +1450,41 @@ describe("build with agents", () => {
 							"  - edit",
 							"  - execute",
 							"  - docs/search",
+							"skills:",
+							"  - alpha",
 							"---",
 							"",
 							"You help.",
 							"",
-							"## Skills",
-							"",
-							"- alpha",
-							"",
 						].join("\n"),
 					);
+				}),
+		);
+
+		it.effect(
+			"a build notes what is over budget: a listed description on each host's own count, and an agent's preload",
+			() =>
+				Effect.gen(function* () {
+					const description = `Use when ${"x".repeat(280)}.`;
+					const root = yield* agentPlugin({
+						"skills/alpha/SKILL.md": `---\nname: alpha\ndescription: ${description}\nwhen_to_use: ${"y".repeat(40)}\n---\n\n${"word ".repeat(6001)}\n`,
+						"skills/quiet/SKILL.md": `---\nname: quiet\ndescription: ${description}\ndisable-model-invocation: true\n---\n\nBody.\n`,
+					});
+					const builds = yield* build({ selection: nearest(root), targets: [], check: false });
+					const over = (id: string) =>
+						builds
+							.find((one) => one.target === id)
+							?.notes.filter((note) => note.name.includes("budget"))
+							.map(({ path, kind, name }) => `${path} ${kind} ${name}`);
+					// Claude lists when_to_use after the description; Copilot folds it in as "Also use when: …".
+					assert.deepStrictEqual(over("claude"), [
+						"agents/helper.md preload-over-budget 6001 words in 1 skills (budget 6000)",
+						`skills/alpha/SKILL.md description-long ${description.length + 40} characters (budget 300)`,
+					]);
+					assert.deepStrictEqual(over("copilot"), [
+						"agents/helper.md preload-over-budget 6001 words in 1 skills (budget 6000)",
+						`skills/alpha/SKILL.md description-long ${description.length + " Also use when: ".length + 40} characters (budget 300)`,
+					]);
 				}),
 		);
 

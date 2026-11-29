@@ -4,6 +4,7 @@ import type { KnownTargetId } from "@pluginfinity/targets";
 import type { PlatformError } from "effect";
 import { Effect, FileSystem, Path } from "effect";
 import { mapHostBlocks } from "./body.js";
+import type { AgentBudget } from "./budget.js";
 import {
 	decodeComponent,
 	frontmatterText,
@@ -107,6 +108,8 @@ export interface RenderedAgent {
 	readonly file: EmittedFile;
 	/** Each about `agents/<name>.md`, in the order met. */
 	readonly notes: ReadonlyArray<BuildNote>;
+	/** The skills the built agent preloads on this target. */
+	readonly budget: AgentBudget;
 }
 
 /**
@@ -163,5 +166,9 @@ export const renderAgent = (
 				mode: (yield* fs.stat(agent.path)).mode & 0o777,
 			},
 			notes: mapped.drops.map(({ field, kind }) => ({ target: id, path: source, kind, name: field })),
+			budget: {
+				name: agent.name,
+				skills: Array.isArray(mapped.fields.skills) ? mapped.fields.skills.map(String) : [],
+			},
 		};
 	});

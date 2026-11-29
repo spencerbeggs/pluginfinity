@@ -19,6 +19,11 @@ export const BUILD_NOTE_KINDS = [
 	"hook-matcher-regex",
 	"hook-matcher-native-regex",
 	"hook-field-dropped",
+	"description-long",
+	"body-long",
+	"preload-over-budget",
+	"listing-over-budget",
+	"skills-over-budget",
 ] as const;
 
 /**
@@ -39,7 +44,13 @@ export const BUILD_NOTE_KINDS = [
  * hook where the host ignores the matcher, which the native library applies only
  * when the hooks were built with regex support (`hook-matcher-native-regex`),
  * or left out a hook entry field the host's hooks format has no place for, such
- * as `if` or `async` (`hook-field-dropped`).
+ * as `if` or `async` (`hook-field-dropped`). The last five are about what the
+ * plugin spends on the host, not what the host could not carry: a listed skill
+ * description (`description-long`) or a `SKILL.md` (`body-long`) over its
+ * budget, an agent that preloads more skill text than its budget
+ * (`preload-over-budget`), and a plugin whose listed descriptions
+ * (`listing-over-budget`) or model-invocable skills (`skills-over-budget`)
+ * exceed theirs. Their `name` holds the count and the budget.
  *
  * @public
  */
@@ -47,7 +58,7 @@ export type BuildNoteKind = (typeof BUILD_NOTE_KINDS)[number];
 
 /**
  * One info-level fact about a build: something the target dropped, degraded
- * or omitted. A note never fails a build.
+ * or omitted, or a budget the plugin is over. A note never fails a build.
  *
  * @public
  */

@@ -97,9 +97,23 @@ describe("mapFrontmatter", () => {
 			name: "a",
 			description: "Does a.",
 			reasoningEffort: "high",
+			skills: ["x", "y"],
 			handoffs: [{ label: "Next" }],
 		});
+		assert.deepStrictEqual(mapped.sections, []);
+	});
+
+	it("a field a map degrades to a body section leaves the frontmatter and is returned as a section", () => {
+		const mapped = mapFrontmatter(
+			COPILOT,
+			{ ...COPILOT.agents.fields, skills: { _tag: "degrade", form: "body-section" } },
+			COPILOT.agents.hostFields,
+			{ name: "a", description: "Does a.", skills: ["x", "y"] },
+			{},
+		);
+		assert.deepStrictEqual(mapped.fields, { name: "a", description: "Does a." });
 		assert.deepStrictEqual(mapped.sections, [{ field: "skills", value: ["x", "y"] }]);
+		assert.deepStrictEqual(mapped.drops, [{ field: "skills", kind: "degraded" }]);
 	});
 });
 
@@ -199,7 +213,7 @@ describe("mapFrontmatter drops", () => {
 		assert.deepStrictEqual(claude.drops, []);
 	});
 
-	it("a skill's paths and an agent's skills are degraded on copilot", () => {
+	it("a skill's paths are degraded on copilot and an agent's skills are kept", () => {
 		const skill = mapFrontmatter(
 			COPILOT,
 			COPILOT.skills.fields,
@@ -215,7 +229,8 @@ describe("mapFrontmatter drops", () => {
 			{ name: "x", description: "Does x.", skills: ["s"] },
 			{},
 		);
-		assert.deepStrictEqual(withSkills.drops, [{ field: "skills", kind: "degraded" }]);
+		assert.deepStrictEqual(withSkills.drops, []);
+		assert.deepStrictEqual(withSkills.fields.skills, ["s"]);
 	});
 
 	it("a tool copilot cannot name is tool-dropped, once; a rule-bearing renamed tool stays unresolved", () => {

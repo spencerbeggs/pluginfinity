@@ -9,6 +9,8 @@ import type { ChildProcessSpawner } from "effect/process";
 import { ChildProcess } from "effect/process";
 import type { SourceAgent } from "./agents.js";
 import { readAgents, renderAgent } from "./agents.js";
+import type { AgentBudget, SkillBudget } from "./budget.js";
+import { budgetNotes } from "./budget.js";
 import { isJunk } from "./component.js";
 import type { EmitPlan, EmittedFile } from "./emit.js";
 import { applyEmit, planEmit } from "./emit.js";
@@ -737,18 +739,23 @@ const planPlugin = (
 			if (env !== undefined) notes.push(...envNotes(target, id), ...envWaitNotes(id, events));
 			if (rendered.stdio) generated.push(...serverLibFiles());
 			const tokens = tokenContext(target, id, config.config, skills, agents);
+			const skillBudgets: Array<SkillBudget> = [];
+			const agentBudgets: Array<AgentBudget> = [];
 			for (const skill of skills) {
 				const skillRender = yield* collect(renderSkill(target, id, skill, KNOWN_TARGET_IDS, tokens));
 				if (skillRender === undefined) continue;
 				generated.push(...skillRender.files);
 				notes.push(...skillRender.notes);
+				skillBudgets.push(skillRender.budget);
 			}
 			for (const agent of agents) {
 				const agentRender = yield* collect(renderAgent(target, id, agent, KNOWN_TARGET_IDS, tokens));
 				if (agentRender === undefined) continue;
 				generated.push(agentRender.file);
 				notes.push(...agentRender.notes);
+				agentBudgets.push(agentRender.budget);
 			}
+			notes.push(...budgetNotes(id, skillBudgets, agentBudgets));
 
 			// The libraries' directories belong to pluginfinity; a source file there would shadow or join them.
 			// A server file the host loads by default is reserved when the target writes those servers inline,

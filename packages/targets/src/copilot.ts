@@ -57,7 +57,8 @@ const agentFields = {
 	effort: translate("efforts", "reasoningEffort"),
 	permissionMode: drop,
 	maxTurns: drop,
-	skills: degrade("body-section"),
+	// Copilot CLI preloads a plugin agent's skills (changelog 1.0.22; measured on 1.0.117, okf/measurements/copilot-skill-budget.md).
+	skills: keep,
 	mcpServers: unresolved(
 		"Claude mcpServers lists names or inline configs; Copilot mcp-servers is an object of configs. Set mcp-servers under targets.copilot",
 	),

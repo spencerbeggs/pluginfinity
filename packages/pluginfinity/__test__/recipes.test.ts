@@ -4,7 +4,7 @@ import { assert, describe, it } from "@effect/vitest";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (path: string): string => readFileSync(`${ROOT}${path}`, "utf8");
-const RECIPES = "plugins/pluginfinity/skills/bash-hooks/references/recipes.md";
+const RECIPES = "plugins/pluginfinity/skills/hooks/references/bash-recipes.md";
 const DOGFOOD = "plugins/dogfood/";
 
 // Each recipe is a real dogfood hook: its config entry, script and bats test
@@ -65,7 +65,7 @@ const batsTest = (bats: string, name: string): string => {
 	return bats.slice(start, end + 2);
 };
 
-describe("bash-hooks recipes", () => {
+describe("bash hook recipes", () => {
 	const doc = read(RECIPES);
 	const config = read(`${DOGFOOD}pluginfinity.config.ts`);
 	const bats = read(`${DOGFOOD}__test__/hooks.bats`);
@@ -115,8 +115,8 @@ describe("bash-hooks recipes", () => {
 // The native recipes are the hooks of zig/examples/recipes, which `zig build test` runs: each
 // recipe's config entry and source must match that plugin exactly, and the skill's first example
 // must be zig/examples/guard's hook.
-describe("native-hooks recipes", () => {
-	const NATIVE = "plugins/pluginfinity/skills/native-hooks/";
+describe("native hook recipes", () => {
+	const NATIVE = "plugins/pluginfinity/skills/hooks/references/";
 	const EXAMPLE = "zig/examples/recipes/";
 	const NATIVE_MAP = [
 		{ title: "Command guard", event: "PreToolUse", hook: "command-guard" },
@@ -125,7 +125,7 @@ describe("native-hooks recipes", () => {
 		{ title: "Stop gate", event: "Stop", hook: "stop-gate" },
 		{ title: "Branch guard", event: "PreToolUse", hook: "branch-guard" },
 	] as const;
-	const doc = read(`${NATIVE}references/recipes.md`);
+	const doc = read(`${NATIVE}native-recipes.md`);
 	const config = read(`${EXAMPLE}pluginfinity.config.ts`);
 	const build = read(`${EXAMPLE}build.zig`);
 
@@ -151,8 +151,8 @@ describe("native-hooks recipes", () => {
 		assert.include(doc, `\`\`\`zig\n${build}\`\`\``);
 	});
 
-	it("the skill's first hook is the guard example's source, and its build file the example's", () => {
-		const skill = read(`${NATIVE}SKILL.md`);
+	it("the native page's first hook is the guard example's source, and its build file the example's", () => {
+		const skill = read(`${NATIVE}native.md`);
 		assert.include(skill, `\`\`\`zig\n${read("zig/examples/guard/native/guard.zig")}\`\`\``);
 		assert.include(skill, `\`\`\`zig\n${read("zig/examples/guard/build.zig")}\`\`\``);
 	});

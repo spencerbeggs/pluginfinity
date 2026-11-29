@@ -9,7 +9,7 @@
 			"formatter": {
 				"enabled": false
 			},
-			"includes": ["plugins/*/builds/**", "plugins/pluginfinity/skills/hook-events/references/schemas/**"],
+			"includes": ["plugins/*/builds/**", "plugins/pluginfinity/skills/hooks/references/schemas/**"],
 			"linter": {
 				"enabled": false
 			}

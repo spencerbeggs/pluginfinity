@@ -243,6 +243,9 @@ catalogs:
     '@effected/kit':
       specifier: 0.15.0
       version: 0.15.0
+    '@effected/markdown':
+      specifier: 0.33.0
+      version: 0.33.0
     '@effected/npm':
       specifier: 0.35.1
       version: 0.35.1
@@ -423,6 +426,9 @@ importers:
       '@effected/kit':
         specifier: catalog:effected:exact
         version: 0.15.0(effect@4.1.7)
+      '@effected/markdown':
+        specifier: catalog:effected:exact
+        version: 0.33.0(@effected/jsonc@0.25.0(effect@4.1.7))(@effected/toml@0.20.0(effect@4.1.7))(@effected/yaml@0.31.0(effect@4.1.7))(effect@4.1.7)
       '@effected/semver':
         specifier: catalog:effected:exact
         version: 0.24.0(effect@4.1.7)
@@ -1015,6 +1021,22 @@ packages:
 
   '@effected/markdown@0.32.0':
     resolution: {integrity: sha512-Iih8DkU5BU82dz0uGEF/JIc+VHKGdcChAL1CNMBhokM9rS89jCKL4yeNLgbEfp88ztuvwPNWfLjGZC8vc9CJJQ==}
+    engines: {node: '>=24.11.0'}
+    peerDependencies:
+      '@effected/jsonc': ^0.25.0
+      '@effected/toml': ^0.20.0
+      '@effected/yaml': ^0.31.0
+      effect: 4.1.7
+    peerDependenciesMeta:
+      '@effected/jsonc':
+        optional: true
+      '@effected/toml':
+        optional: true
+      '@effected/yaml':
+        optional: true
+
+  '@effected/markdown@0.33.0':
+    resolution: {integrity: sha512-FHxRSZ3VOpUBgJ+inTCQFu6rRpTEUBG9qVvqQdUMWUle8C326TPxoUj60x1V9NuO830WwVWVNugNKda/qRBKmw==}
     engines: {node: '>=24.11.0'}
     peerDependencies:
       '@effected/jsonc': ^0.25.0
@@ -3829,6 +3851,15 @@ snapshots:
       - '@effected/toml'
 
   '@effected/markdown@0.32.0(@effected/jsonc@0.25.0(effect@4.1.7))(@effected/toml@0.20.0(effect@4.1.7))(@effected/yaml@0.31.0(effect@4.1.7))(effect@4.1.7)':
+    dependencies:
+      '@effected/source': 0.5.0
+      effect: 4.1.7
+    optionalDependencies:
+      '@effected/jsonc': 0.25.0(effect@4.1.7)
+      '@effected/toml': 0.20.0(effect@4.1.7)
+      '@effected/yaml': 0.31.0(effect@4.1.7)
+
+  '@effected/markdown@0.33.0(@effected/jsonc@0.25.0(effect@4.1.7))(@effected/toml@0.20.0(effect@4.1.7))(@effected/yaml@0.31.0(effect@4.1.7))(effect@4.1.7)':
     dependencies:
       '@effected/source': 0.5.0
       effect: 4.1.7

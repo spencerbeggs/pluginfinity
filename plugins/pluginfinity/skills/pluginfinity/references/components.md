@@ -16,15 +16,15 @@ when_to_use: the situations that should trigger it
 ```
 
 `description` is required. `name`, when set, must equal the directory name; every build writes it
-either way. The `skill-authoring` skill covers what makes a description trigger and how to test one. Support files are copied to every host: a `.md` file gets the same host-block pass as the
+either way. [Writing a skill](skills.md) covers what makes a description trigger and how to test one. Support files are copied to every host: a `.md` file gets the same host-block pass as the
 body, and any other file is copied byte for byte. Files keep their source mode. `build --check` compares
 content, and a copied file's executable bit, so only a commit hook that sets or clears the executable bit
-on one side fails the check; see the `pluginfinity` skill's "Repository hygiene".
+on one side fails the check; see [repository hygiene](repository.md).
 
 ## Agents
 
 An agent is one file, `agents/<name>.md`. Its `name` is required and must equal the file stem; its
-`description` is required too. Write the body as the agent's system prompt. The `agent-authoring` skill
+`description` is required too. Write the body as the agent's system prompt. [Writing an agent](agents.md)
 covers what makes a good one and what each host does with its frontmatter.
 
 ## Frontmatter rules
@@ -107,10 +107,10 @@ A passage for one host only goes in a host block. Each marker is an HTML comment
 
 ```markdown
 <!-- pluginfinity:only claude -->
-All fifteen skills are preloaded.
+The build monitor reports new diagnostics to you as they appear.
 <!-- /pluginfinity:only -->
 <!-- pluginfinity:only copilot -->
-Use the fifteen skills in this plugin.
+This host has no monitors. Read the diagnostics file after each build.
 <!-- /pluginfinity:only -->
 ```
 

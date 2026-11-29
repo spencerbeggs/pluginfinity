@@ -6,7 +6,7 @@ import type { ClaudeHookEvent } from "../src/index.js";
 import { CLAUDE_HOOK_EVENTS, HOOK_IO, TOOL_INPUTS, hookEventsZig, hookSchemaFiles } from "../src/index.js";
 
 const SCHEMAS_DIR = fileURLToPath(
-	new URL("../../../plugins/pluginfinity/skills/hook-events/references/schemas/", import.meta.url),
+	new URL("../../../plugins/pluginfinity/skills/hooks/references/schemas/", import.meta.url),
 );
 const FIXTURES_DIR = fileURLToPath(new URL("../../../plugins/dogfood/__test__/fixtures/", import.meta.url));
 
