@@ -212,8 +212,8 @@ export const lintProse = (markdown: string, lineOffset = 0): ProseReport => {
 	};
 
 	let words = 0;
-	const seen: Array<{ verb: string; offset: number } | undefined> = SYNONYM_GROUPS.map(() => undefined);
-	const reported = new Set<string>();
+	// Where each verb of each group first appears, so the order they are met in decides which one is reported.
+	const firstUse: ReadonlyArray<Map<string, number>> = SYNONYM_GROUPS.map(() => new Map());
 	for (const run of runsOf(parsed.success as unknown as Node)) {
 		const at = (index: number): number => run.offsets[Math.min(index, run.offsets.length - 1)] ?? 0;
 		words += countWords(run.text);
@@ -255,23 +255,22 @@ export const lintProse = (markdown: string, lineOffset = 0): ProseReport => {
 		SYNONYM_GROUPS.forEach((group, groupIndex) => {
 			for (const verb of group) {
 				const match = verbForms(verb).exec(run.text);
-				if (match === null) continue;
-				const first = seen[groupIndex];
-				if (first === undefined || at(match.index) < first.offset) {
-					if (first === undefined) seen[groupIndex] = { verb, offset: at(match.index) };
-					continue;
-				}
-				if (first.verb === verb || reported.has(verb)) continue;
-				reported.add(verb);
-				report(
-					"synonym-rotation",
-					"finding",
-					at(match.index),
-					verb,
-					`"${first.verb}" and "${verb}" name one action here. Use one of them every time.`,
-				);
+				if (match !== null && !firstUse[groupIndex]?.has(verb)) firstUse[groupIndex]?.set(verb, at(match.index));
 			}
 		});
+	}
+	for (const uses of firstUse) {
+		const [kept, ...rotated] = [...uses].sort((a, b) => a[1] - b[1]);
+		if (kept === undefined) continue;
+		for (const [verb, offset] of rotated) {
+			report(
+				"synonym-rotation",
+				"finding",
+				offset,
+				verb,
+				`"${kept[0]}" and "${verb}" name one action here. Use one of them every time.`,
+			);
+		}
 	}
 	const findings = found
 		.sort((a, b) => a.offset - b.offset || PROSE_RULES.indexOf(a.rule) - PROSE_RULES.indexOf(b.rule))

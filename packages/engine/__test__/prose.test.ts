@@ -94,6 +94,23 @@ describe("lintProse", () => {
 		assert.include(report.findings[0]?.message ?? "", '"check"');
 	});
 
+	it("reports the later verb whichever order the group lists them in, and across paragraphs", () => {
+		const reversed = lintProse("Verify the build. Then check it.\n");
+		assert.deepStrictEqual(
+			reversed.findings.map(({ rule, match, column }) => ({ rule, match, column })),
+			[{ rule: "synonym-rotation", match: "check", column: 24 }],
+		);
+		assert.include(reversed.findings[0]?.message ?? "", '"verify"');
+		const apart = lintProse("Confirm the build.\n\nSecond paragraph.\n\nThen check it and verify it.\n");
+		assert.deepStrictEqual(
+			apart.findings.map(({ rule, match, line }) => ({ rule, match, line })),
+			[
+				{ rule: "synonym-rotation", match: "check", line: 5 },
+				{ rule: "synonym-rotation", match: "verify", line: 5 },
+			],
+		);
+	});
+
 	it("marks joined clauses, passive voice and the present perfect as advisory", () => {
 		const report = lintProse(
 			"The build writes each file to its target and reports a note, and the check then compares the two trees. The file is copied. The host has changed.\n",
