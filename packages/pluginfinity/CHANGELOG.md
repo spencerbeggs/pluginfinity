@@ -1,5 +1,20 @@
 # pluginfinity
 
+## 0.5.0
+
+### Features
+
+- Adds the `pluginfinity lint` command and the budget build notes (`description-long`, `body-long`, `preload-over-budget`, `listing-over-budget`, `skills-over-budget`).
+- Copilot builds keep an agent's `skills` field instead of appending a `## Skills` section to the agent body.
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @pluginfinity/cli | dependency | updated | 0.4.3 | 0.5.0 |
+| @pluginfinity/engine | dependency | updated | 0.4.3 | 0.5.0 |
+| @pluginfinity/targets | dependency | updated | 0.4.0 | 0.5.0 |
+
 ## 0.4.3
 
 ### Dependencies
