@@ -1,7 +1,7 @@
 # Hooks
 
 Hooks are declared once, in the config's `hooks`, keyed by Claude Code event name. Each event holds a
-list of entries; each entry is a script, a command, a prebuilt binary or, on Claude Code, one of four handlers
+list of entries; each entry is a script, a command, a prebuilt binary, a TypeScript module or, on Claude Code, one of four handlers
 that run no program of yours.
 
 This page is the config: what an entry may hold, how the build writes it for each host, what happens when
@@ -26,6 +26,7 @@ hooks: {
 
 - **`script` is the default.** It runs a bash script on the hook library, which adapts one script to both hosts.
 - **`binary` runs a prebuilt native program.** pluginfinity does not compile it.
+- **`module` runs a TypeScript hook.** The build bundles it with its imports into one `.mjs` file, which runs on `node`.
 - **`command` is a shell string as written.** Nothing adapts it to the host.
 - **Never write a hooks file.** The build writes one for each host. See [what ships](#what-ships).
 
@@ -37,17 +38,18 @@ hooks: {
 | `args` | Arguments to a `script`, quoted for bash where they need it |
 | `command` | A shell command as written. Its one placeholder is `${PLUGIN_ROOT}`, spelled each host's way |
 | `binary` | A path prefix from the plugin root, such as `hooks/bin/guard`, for a prebuilt native program. The build ships every `<prefix>-<os>-<arch>` file beside it and each machine runs its own; `args` works as on a `script` |
+| `module` | A TypeScript file from the plugin root, such as `hooks/pre-tool-use/guard.ts`, whose default export is built with `@pluginfinity/hooks`. The build ships the bundle at the same path ending in `.mjs`. `maxBytes` caps its size and defaults to 768 KiB. It takes no `args` |
 | `matcher` | Which tools or sources the hook applies to, in Claude Code's terms. Where a host ignores it, the library applies it at run time; see [matchers a host ignores](#matchers-a-host-ignores) |
 | `timeout` | Seconds, a positive whole number |
 | `fallback` | What a host without the event does: `"fail"`, the default, or `"omit"` |
 | `failClosed` | Deny or block when the script fails before answering. Defaults to failing open; see [when a hook fails](#when-a-hook-fails) |
 | `if` | A Claude Code permission rule, such as `Bash(git *)` or `Edit(*.ts)`: the hook runs only for a matching tool call, and no process starts otherwise. Only on `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`, `PermissionDenied` and `PreSkillShellCommand`; anywhere else the build fails, because Claude Code would never run the hook |
 | `statusMessage` | The spinner text shown while the hook runs |
-| `async` | `script`, `command` and `binary` only. Runs in the background; the hook can then decide nothing, and what it prints reaches the agent on the next turn |
-| `asyncRewake` | `script`, `command` and `binary` only. Runs in the background and may wake the agent: a script calls `hook_rewake "<message>"` |
+| `async` | `script`, `command`, `binary` and `module` only. Runs in the background; the hook can then decide nothing, and what it prints reaches the agent on the next turn |
+| `asyncRewake` | `script`, `command`, `binary` and `module` only. Runs in the background and may wake the agent: a script calls `hook_rewake "<message>"` |
 | `shell` | `command` only: `"bash"` or `"powershell"` |
 
-An entry has exactly one handler: `script`, `command`, `binary`, `http`, `mcpTool`, `prompt` or `agent`. A `binary` entry runs a prebuilt native program, one file per platform; writing a native hook (the `hooks` skill's `references/native.md`) covers it.
+An entry has exactly one handler: `script`, `command`, `binary`, `module`, `http`, `mcpTool`, `prompt` or `agent`. A `binary` entry runs a prebuilt native program, one file per platform; writing a native hook (the `hooks` skill's `references/native.md`) covers it. A `module` entry is covered in writing a module hook (the `hooks` skill's `references/module.md`).
 
 ### Handlers only Claude Code runs
 
@@ -58,7 +60,7 @@ An entry has exactly one handler: `script`, `command`, `binary`, `http`, `mcpToo
 | `{ prompt: "<text>", model?, continueOnBlock? }` | Asks a model one question; `$ARGUMENTS` is the event's JSON |
 | `{ agent: "<text>", model? }` | Runs a subagent with tool access to verify a condition. Experimental on Claude Code |
 
-- Copilot runs `script`, `command` and `binary` hooks only. Another handler fails the Copilot build unless the entry sets `fallback: "omit"`, which leaves it out there with a `hook-omitted` note named `<Event> (<handler>)`.
+- Copilot runs `script`, `command`, `binary` and `module` hooks only. Another handler fails the Copilot build unless the entry sets `fallback: "omit"`, which leaves it out there with a `hook-omitted` note named `<Event> (<handler>)`.
 - Claude Code runs `prompt` and `agent` hooks only on `PermissionDenied`, `PostToolBatch`, `PostToolUse`, `PostToolUseFailure`, `PreToolUse`, `Stop`, `SubagentStop`, `TaskCompleted`, `TaskCreated`, `TeammateIdle`, `UserPromptExpansion` and `UserPromptSubmit`, plus `prompt` on `PermissionRequest`. `SessionStart` runs only `script`, `command`, `binary` and `mcpTool`; `Setup` only the first three. The build fails on any other pairing.
 - `failClosed` works on `http` and `mcpTool` as it does on a script, through Claude Code's `onFailure`. It is a build error on a `prompt` or `agent` hook and on a background hook, where nothing reads it.
 - `if`, `statusMessage`, `async`, `asyncRewake` and `shell` have no place in Copilot's hooks file. The build leaves them out there with a `hook-field-dropped` note named `<Event> <field>`, so on Copilot a hook with an `if` runs on every matcher hit and an `async` hook runs in the foreground.

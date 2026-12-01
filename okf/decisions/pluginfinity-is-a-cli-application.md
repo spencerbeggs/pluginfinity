@@ -20,7 +20,7 @@ sources:
     title: The bot repository's project concept, with its no-npm-packages non-goal
 generated:
   by: okfit/claude-code
-  at: 2026-11-02T19:14:25Z
+  at: 2026-12-01T20:08:15Z
 verified:
   - by: human:spencer
     at: 2026-10-06T03:11:19Z
@@ -30,7 +30,7 @@ verified:
     at: 2026-11-08T20:18:47Z
 x-okfit-integrity:
   generated:
-    body: 7c3e3f3e1b2091ab
+    body: 0c5302f97b1949dd
   verified:
     by: human:spencer
     at: 2026-11-08T20:18:47Z
@@ -61,6 +61,7 @@ The first plan, made in the bot repository on 2026-09-30, was a library named `@
 - The bot repository and its marketplaces are unchanged by this decision. Whether plugin-bot is removed from them after pluginfinity ships is undecided.
 - For a while, plugin-authoring guidance exists in two places: plugin-bot in the bot repository and the companion here. The companion draws on plugin-bot's content, which is not kept in sync automatically.
 - The companion needs its own release and distribution flow, which is not designed yet; see [the roadmap](../roadmaps/pluginfinity-first-release.md).
+- `@pluginfinity/hooks` is a second library surface beside `defineConfig`: the runtime a [module hook](module-hooks.md) is written with and bundles. It is a library for hook authors, not an API to the CLI.
 - The application is itself split into layer packages under one carrier; see [the carrier decision](pluginfinity-ships-as-a-carrier-package.md). That split divides dependencies, and does not make the layers a supported library API.
 
 [^owner-direction]: conversation with the repository owner, 2026-10-02
