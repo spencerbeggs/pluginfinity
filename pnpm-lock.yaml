@@ -664,6 +664,9 @@ importers:
       pluginfinity:
         specifier: workspace:*
         version: link:../../packages/pluginfinity
+      rolldown:
+        specifier: ^1.3.4
+        version: 1.3.4
 
   plugins/pluginfinity:
     devDependencies:

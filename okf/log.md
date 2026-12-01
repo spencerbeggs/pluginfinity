@@ -16,6 +16,7 @@
 * Added A module hook is TypeScript the CLI bundles, written with a published @pluginfinity/hooks that owns the hook contract
 * Updated The tool packages pin Effect and the kit exactly, so pluginfinity's closure is sealed
 * Updated pluginfinity is a CLI application in its own repository
+* Added Module hook size and start-up against a hook with no library, 2026-12-01
 
 ## 2026-11-29
 
