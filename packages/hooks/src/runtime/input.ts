@@ -79,6 +79,8 @@ export const matchField = (event: string): string | undefined =>
  * only `[A-Za-z0-9_| ,-]` is an exact list split on `|` or `,`, spaces around an
  * item ignored; anything else is an unanchored regular expression. A pattern
  * that does not compile matches, so a hook never skips over it.
+ *
+ * @public
  */
 export const matcherApplies = (matcher: string, value: string): boolean => {
 	if (matcher === "" || matcher === "*") return true;

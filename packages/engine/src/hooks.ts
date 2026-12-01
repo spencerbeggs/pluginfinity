@@ -147,7 +147,7 @@ export const MODULE_DISPATCH =
  *
  * @public
  */
-export const bundledPath = (module: string): string => module.replace(/\.[cm]?[jt]sx?$/, "") + ".mjs";
+export const bundledPath = (module: string): string => `${module.replace(/\.[cm]?[jt]sx?$/, "")}.mjs`;
 
 /**
  * Every `module` path the given events run.

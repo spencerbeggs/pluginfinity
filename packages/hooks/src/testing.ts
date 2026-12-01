@@ -2,6 +2,10 @@
  * Test a module hook in-process: run it against an input, on either host, with
  * the facts and session values a build would give it, and read what it answers.
  *
+ * @remarks
+ * This module is an entry point: API Extractor models it as its own surface, so
+ * every type its signatures name is re-exported here, type-only.
+ *
  * @packageDocumentation
  */
 import { NodeServices } from "@effect/platform-node";
@@ -12,6 +16,18 @@ import type { Facts } from "./contract/facts.js";
 import { FACTS_SCHEMA_VERSION } from "./contract/facts.js";
 import type { HookModule } from "./hook.js";
 import { runHook } from "./runtime/runner.js";
+
+export type {
+	AllowedTag,
+	Decision,
+	DecisionTag,
+	EventDecision,
+	HookHost,
+} from "./contract/decisions.js";
+export type { ComponentKind, Facts } from "./contract/facts.js";
+export type { ClaudeHookEvent } from "./contract/hook-events.js";
+export type { HandlerResult, HookModule, HookModuleTypeId, HookServices } from "./hook.js";
+export type { HookContext, HookContextOptions, HookContextShape } from "./runtime/context.js";
 
 /**
  * How `runHookModule` runs a hook.

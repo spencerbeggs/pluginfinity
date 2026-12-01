@@ -1,3 +1,10 @@
+/**
+ * pluginfinity's hook contract, platform-free: each hook event's input and output
+ * schema, the built-in tool inputs, the host-neutral decisions and their wire
+ * encoding, the build facts, and the generators for the JSON Schema files and Zig types.
+ *
+ * @packageDocumentation
+ */
 import { Schema } from "effect";
 import { HOOK_IO } from "./events.js";
 import { CLAUDE_HOOK_EVENTS } from "./hook-events.js";

@@ -1,6 +1,6 @@
 import type { Effect, FileSystem, Path, Result } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
-import type { AllowedTag, Decision, EventDecision } from "./contract/decisions.js";
+import type { Decision, EventDecision } from "./contract/decisions.js";
 import { makeDecision } from "./contract/decisions.js";
 import type { HOOK_IO } from "./contract/events.js";
 import type { ClaudeHookEvent } from "./contract/hook-events.js";
@@ -112,34 +112,6 @@ const builder = <E extends ClaudeHookEvent>(event: E): EventBuilder<E> => ({
 	},
 });
 
-type Variant<T extends AllowedTag<ClaudeHookEvent>> = Extract<Decision, { readonly _tag: T }>;
-
-const decisions = {
-	/** Change nothing. */
-	noop: (): Variant<"Noop"> => makeDecision.Noop(),
-	/** Allow the action; on PreToolUse, optionally with a replacement tool input. */
-	allow: (reason?: string, options?: { readonly updatedInput?: Readonly<Record<string, unknown>> }): Variant<"Allow"> =>
-		makeDecision.Allow({
-			...(reason === undefined ? {} : { reason }),
-			...(options?.updatedInput === undefined ? {} : { updatedInput: options.updatedInput }),
-		}),
-	/** Refuse the action. */
-	deny: (reason?: string): Variant<"Deny"> => makeDecision.Deny(reason === undefined ? {} : { reason }),
-	/** Ask the user. */
-	ask: (reason?: string): Variant<"Ask"> => makeDecision.Ask(reason === undefined ? {} : { reason }),
-	/** Block the event's action (on Stop: keep working). */
-	block: (reason?: string): Variant<"Block"> => makeDecision.Block(reason === undefined ? {} : { reason }),
-	/** Add text to the model's context. */
-	context: (text: string): Variant<"Context"> => makeDecision.Context({ text }),
-	/** Show the user a message. */
-	systemMessage: (text: string): Variant<"SystemMessage"> => makeDecision.SystemMessage({ text }),
-	/** Wake the agent from a background hook (an `asyncRewake` entry only). */
-	rewake: (message: string): Variant<"Rewake"> => makeDecision.Rewake({ message }),
-	/** Send a host-specific JSON response verbatim, only on that host. */
-	raw: (host: "claude" | "copilot", json: Readonly<Record<string, unknown>>): Variant<"Raw"> =>
-		makeDecision.Raw({ host, json }),
-};
-
 /**
  * The module hook builders, one per Claude Code event, and the decision
  * constructors a handler returns.
@@ -155,9 +127,46 @@ const decisions = {
  *
  * @public
  */
-export const Hook: { readonly [E in ClaudeHookEvent]: EventBuilder<E> } & typeof decisions = {
+export const Hook: { readonly [E in ClaudeHookEvent]: EventBuilder<E> } & {
+	/** Change nothing. */
+	readonly noop: () => Extract<Decision, { readonly _tag: "Noop" }>;
+	/** Allow the action; on PreToolUse, optionally with a replacement tool input. */
+	readonly allow: (
+		reason?: string,
+		options?: { readonly updatedInput?: Readonly<Record<string, unknown>> },
+	) => Extract<Decision, { readonly _tag: "Allow" }>;
+	/** Refuse the action. */
+	readonly deny: (reason?: string) => Extract<Decision, { readonly _tag: "Deny" }>;
+	/** Ask the user. */
+	readonly ask: (reason?: string) => Extract<Decision, { readonly _tag: "Ask" }>;
+	/** Block the event's action (on Stop: keep working). */
+	readonly block: (reason?: string) => Extract<Decision, { readonly _tag: "Block" }>;
+	/** Add text to the model's context. */
+	readonly context: (text: string) => Extract<Decision, { readonly _tag: "Context" }>;
+	/** Show the user a message. */
+	readonly systemMessage: (text: string) => Extract<Decision, { readonly _tag: "SystemMessage" }>;
+	/** Wake the agent from a background hook (an `asyncRewake` entry only). */
+	readonly rewake: (message: string) => Extract<Decision, { readonly _tag: "Rewake" }>;
+	/** Send a host-specific JSON response verbatim, only on that host. */
+	readonly raw: (
+		host: "claude" | "copilot",
+		json: Readonly<Record<string, unknown>>,
+	) => Extract<Decision, { readonly _tag: "Raw" }>;
+} = {
 	...(Object.fromEntries(CLAUDE_HOOK_EVENTS.map((event) => [event, builder(event)])) as {
 		readonly [E in ClaudeHookEvent]: EventBuilder<E>;
 	}),
-	...decisions,
+	noop: () => makeDecision.Noop(),
+	allow: (reason, options) =>
+		makeDecision.Allow({
+			...(reason === undefined ? {} : { reason }),
+			...(options?.updatedInput === undefined ? {} : { updatedInput: options.updatedInput }),
+		}),
+	deny: (reason) => makeDecision.Deny(reason === undefined ? {} : { reason }),
+	ask: (reason) => makeDecision.Ask(reason === undefined ? {} : { reason }),
+	block: (reason) => makeDecision.Block(reason === undefined ? {} : { reason }),
+	context: (text) => makeDecision.Context({ text }),
+	systemMessage: (text) => makeDecision.SystemMessage({ text }),
+	rewake: (message) => makeDecision.Rewake({ message }),
+	raw: (host, json) => makeDecision.Raw({ host, json }),
 };

@@ -11,4 +11,4 @@ const v = Schema.decodeUnknownSync(HOOK_IO.PreToolUse.input)({
 	transcript_path: "/",
 	permission_mode: "default",
 });
-Effect.runPromise(Effect.succeed('{"x":"deny"}' + (v ? "" : ""))).then((s) => process.stdout.write(s));
+Effect.runPromise(Effect.succeed(`{"x":"deny"}${v ? "" : ""}`)).then((s) => process.stdout.write(s));

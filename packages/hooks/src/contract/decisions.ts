@@ -165,14 +165,15 @@ export const ALLOWED_DECISIONS: Readonly<Record<ClaudeHookEvent, ReadonlyArray<D
 	]),
 ) as unknown as Record<ClaudeHookEvent, ReadonlyArray<DecisionTag>>;
 
-type PermissionEvent = "PreToolUse" | "PreModelSwitch";
-type DenyEvent = PermissionEvent | "PreSkillShellCommand";
-type ContextEvent = (typeof CLAUDE_CONTEXT)[number] | (typeof COPILOT_CONTEXT)[number];
-type BlockEvent = (typeof CLAUDE_BLOCK)[number] | (typeof COPILOT_BLOCK)[number];
-type SystemMessageEvent = Exclude<ClaudeHookEvent, (typeof CLAUDE_NO_SYSTEM_MESSAGE)[number]>;
-
 /**
  * The decision tags event `E` takes, as a type: the same set `ALLOWED_DECISIONS` holds.
+ *
+ * @remarks
+ * Each branch spells out an event list from `supports`: the permission events, the
+ * `Context` events of Claude Code and Copilot, their `Block` events, and every event
+ * but the ones whose `systemMessage` Claude Code discards. They are written out here
+ * rather than derived from those lists, so the published declarations name no
+ * internal constant; a change to one list must be made in both places.
  *
  * @public
  */
@@ -180,11 +181,58 @@ export type AllowedTag<E extends ClaudeHookEvent> =
 	| "Noop"
 	| "Raw"
 	| "Rewake"
-	| (E extends PermissionEvent ? "Allow" | "Ask" : never)
-	| (E extends DenyEvent ? "Deny" : never)
-	| (E extends ContextEvent ? "Context" : never)
-	| (E extends BlockEvent ? "Block" : never)
-	| (E extends SystemMessageEvent ? "SystemMessage" : never);
+	| (E extends "PreToolUse" | "PreModelSwitch" ? "Allow" | "Ask" : never)
+	| (E extends "PreToolUse" | "PreModelSwitch" | "PreSkillShellCommand" ? "Deny" : never)
+	| (E extends
+			| "SessionStart"
+			| "SubagentStart"
+			| "PostModelSwitch"
+			| "UserPromptSubmit"
+			| "UserPromptExpansion"
+			| "PreToolUse"
+			| "PostToolUse"
+			| "PostToolUseFailure"
+			| "PostToolBatch"
+			| "Stop"
+			| "SubagentStop"
+			| "Notification"
+			? "Context"
+			: never)
+	| (E extends
+			| "UserPromptSubmit"
+			| "UserPromptExpansion"
+			| "PreSkillShellCommand"
+			| "PostToolUse"
+			| "PostToolBatch"
+			| "Stop"
+			| "SubagentStop"
+			| "ConfigChange"
+			| "PreCompact"
+			| "TaskCreated"
+			| "TaskCompleted"
+			| "TeammateIdle"
+			| "PreModelSwitch"
+			| "Elicitation"
+			| "ElicitationResult"
+			? "Block"
+			: never)
+	| (E extends
+			| "Setup"
+			| "InstructionsLoaded"
+			| "MessageDisplay"
+			| "Notification"
+			| "StopFailure"
+			| "ConfigChange"
+			| "DirectoryAdded"
+			| "WorktreeCreate"
+			| "WorktreeRemove"
+			| "PreCompact"
+			| "PostCompact"
+			| "SessionEnd"
+			| "Elicitation"
+			| "ElicitationResult"
+			? never
+			: "SystemMessage");
 
 /**
  * The decisions event `E` takes.

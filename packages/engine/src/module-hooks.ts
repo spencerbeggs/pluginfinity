@@ -11,7 +11,7 @@ import { bundledPath } from "./hooks.js";
 
 /**
  * The size a module hook's bundle may reach when its entry sets no `maxBytes`: twice the
- * measured dogfood guard (288 KB, with @effected/shell and the whole runtime), rounded up to 256 KiB.
+ * measured dogfood guard (288 KB, with `@effected/shell` and the whole runtime), rounded up to 256 KiB.
  *
  * @public
  */

@@ -5,7 +5,6 @@ import type { ComponentKind, Facts } from "../contract/facts.js";
 import { decodeFacts, factsHas, factsToolName, factsToolPrefix } from "../contract/facts.js";
 import type { EnvHost, SessionEnv } from "./env.js";
 import { gitRoot, resolveSessionEnv, setSessionEnv } from "./env.js";
-import type { JsonObject } from "./input.js";
 import { logLine, stateDir } from "./log.js";
 
 /**
@@ -57,7 +56,7 @@ export interface HookContextOptions {
 	readonly host: HookHost;
 	readonly event: string;
 	/** The input in Claude Code's shape. */
-	readonly input: JsonObject;
+	readonly input: Record<string, unknown>;
 	readonly env: Readonly<Record<string, string | undefined>>;
 	/** The process's working directory. */
 	readonly cwd: string;
@@ -178,5 +177,9 @@ const make = (options: HookContextOptions) =>
  * @public
  */
 export class HookContext extends Context.Service<HookContext, HookContextShape>()("@pluginfinity/hooks/HookContext") {
-	static readonly make = make;
+	// Typed here so the declarations name no module-local; `make` stays a local because its body is long.
+	/** Build a hook context from the process's facts, environment and input. */
+	static readonly make: (
+		options: HookContextOptions,
+	) => Effect.Effect<HookContextShape, never, FileSystem.FileSystem | Path.Path> = make;
 }
