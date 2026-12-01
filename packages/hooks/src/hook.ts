@@ -113,21 +113,11 @@ const builder = <E extends ClaudeHookEvent>(event: E): EventBuilder<E> => ({
 });
 
 /**
- * The module hook builders, one per Claude Code event, and the decision
- * constructors a handler returns.
- *
- * @example
- * ```ts
- * import { Hook } from "@pluginfinity/hooks";
- *
- * export default Hook.PreToolUse.make({ tool: "Bash" }, (event) =>
- * 	event.tool_input.command.includes("rm -rf /") ? Hook.deny("not here") : Hook.allow(),
- * );
- * ```
+ * The decision constructors a handler returns from, as `Hook` carries them.
  *
  * @public
  */
-export const Hook: { readonly [E in ClaudeHookEvent]: EventBuilder<E> } & {
+export interface HookDecisions {
 	/** Change nothing. */
 	readonly noop: () => Extract<Decision, { readonly _tag: "Noop" }>;
 	/** Allow the action; on PreToolUse, optionally with a replacement tool input. */
@@ -152,7 +142,24 @@ export const Hook: { readonly [E in ClaudeHookEvent]: EventBuilder<E> } & {
 		host: "claude" | "copilot",
 		json: Readonly<Record<string, unknown>>,
 	) => Extract<Decision, { readonly _tag: "Raw" }>;
-} = {
+}
+
+/**
+ * The module hook builders, one per Claude Code event, and the decision
+ * constructors a handler returns.
+ *
+ * @example
+ * ```ts
+ * import { Hook } from "@pluginfinity/hooks";
+ *
+ * export default Hook.PreToolUse.make({ tool: "Bash" }, (event) =>
+ * 	event.tool_input.command.includes("rm -rf /") ? Hook.deny("not here") : Hook.allow(),
+ * );
+ * ```
+ *
+ * @public
+ */
+export const Hook: { readonly [E in ClaudeHookEvent]: EventBuilder<E> } & HookDecisions = {
 	...(Object.fromEntries(CLAUDE_HOOK_EVENTS.map((event) => [event, builder(event)])) as {
 		readonly [E in ClaudeHookEvent]: EventBuilder<E>;
 	}),

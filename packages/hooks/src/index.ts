@@ -14,6 +14,7 @@ export type {
 	EventBuilder,
 	EventInput,
 	HandlerResult,
+	HookDecisions,
 	HookModule,
 	HookServices,
 	ToolEventInput,

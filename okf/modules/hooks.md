@@ -18,10 +18,10 @@ sources:
     title: CLAUDE_HOOK_EVENTS, HOOK_IO, TOOL_INPUTS, hookSchemaFiles and hookEventsZig
 generated:
   by: okfit/claude-code
-  at: 2026-12-01T20:08:15Z
+  at: 2026-12-01T20:54:02Z
 x-okfit-integrity:
   generated:
-    body: f3d0d0ef0d5886e8
+    body: cec5e3f506d66d3d
 ---
 
 # @pluginfinity/hooks
@@ -33,7 +33,7 @@ x-okfit-integrity:
 ## What it holds
 
 - `@pluginfinity/hooks/contract`, platform-free: `CLAUDE_HOOK_EVENTS` and `ClaudeHookEvent`, `HOOK_IO` and `TOOL_INPUTS` (the input and output shape of each of the 34 hook events and the input of 12 tools, as Effect schemas, because neither host publishes them), `hookSchemaFiles`, which renders them as the JSON Schema files the [companion plugin](pluginfinity-plugin.md) ships in its `hooks` skill, and `hookEventsZig`, which renders them as `zig/src/events.zig` of the [Zig hook library](zig-hooks.md) (`pnpm --filter @pluginfinity/hooks hook-io:zig`).[^contract]
-- The contract also holds the host-neutral `Decision` (with `ALLOWED_DECISIONS` and the type-level `AllowedTag` per event), `encodeDecision` and `closedResponse`, which write each host's wire format byte for byte as the bash library does, and `Facts`, the decoded `facts.json` with its `FACTS_SCHEMA_VERSION`.
+- The contract also holds the host-neutral `Decision` (with `ANSWER_EVENTS`, the one table of which events each host honours each answer on, from which `supports`, `ALLOWED_DECISIONS` and the type-level `AllowedTag` are all read), `encodeDecision` and `closedResponse`, which write each host's wire format byte for byte as the bash library does, and `Facts`, the decoded `facts.json` with its `FACTS_SCHEMA_VERSION`.
 - `@pluginfinity/hooks`, the root, re-exports the contract and adds the authoring API: `Hook.<Event>.make` and the decision constructors, `HookContext` (the helpers the bash library gives a script: project and session dirs, tool names, `has`, `supports`, session env with `envSet`, logs and `failClosed`), `runHook` and `main`, which a [module hook](../decisions/module-hooks.md)'s bundle runs.
 - `@pluginfinity/hooks/testing` runs a module hook in-process with `runHookModule`.
 

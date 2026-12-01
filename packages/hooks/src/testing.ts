@@ -18,6 +18,7 @@ import type { HookModule } from "./hook.js";
 import { runHook } from "./runtime/runner.js";
 
 export type {
+	ANSWER_EVENTS,
 	AllowedTag,
 	Decision,
 	DecisionTag,

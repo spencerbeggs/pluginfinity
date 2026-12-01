@@ -52,59 +52,81 @@ export const makeDecision = Data.taggedEnum<Decision>();
 export type DecisionTag = Decision["_tag"];
 
 // The events whose systemMessage Claude Code discards, or delivers somewhere the user does not see.
-const CLAUDE_NO_SYSTEM_MESSAGE = [
-	"Setup",
-	"InstructionsLoaded",
-	"MessageDisplay",
-	"Notification",
-	"StopFailure",
-	"ConfigChange",
-	"DirectoryAdded",
-	"WorktreeCreate",
-	"WorktreeRemove",
-	"PreCompact",
-	"PostCompact",
-	"SessionEnd",
-	"Elicitation",
-	"ElicitationResult",
-] as const satisfies ReadonlyArray<ClaudeHookEvent>;
-const CLAUDE_CONTEXT = [
-	"SessionStart",
-	"SubagentStart",
-	"PostModelSwitch",
-	"UserPromptSubmit",
-	"UserPromptExpansion",
-	"PreToolUse",
-	"PostToolUse",
-	"PostToolUseFailure",
-	"PostToolBatch",
-	"Stop",
-	"SubagentStop",
-] as const satisfies ReadonlyArray<ClaudeHookEvent>;
-const COPILOT_CONTEXT = [
-	"SessionStart",
-	"SubagentStart",
-	"PostToolUse",
-	"Notification",
-] as const satisfies ReadonlyArray<ClaudeHookEvent>;
-const CLAUDE_BLOCK = [
-	"UserPromptSubmit",
-	"UserPromptExpansion",
-	"PreSkillShellCommand",
-	"PostToolUse",
-	"PostToolBatch",
-	"Stop",
-	"SubagentStop",
-	"ConfigChange",
-	"PreCompact",
-	"TaskCreated",
-	"TaskCompleted",
-	"TeammateIdle",
-	"PreModelSwitch",
-	"Elicitation",
-	"ElicitationResult",
-] as const satisfies ReadonlyArray<ClaudeHookEvent>;
-const COPILOT_BLOCK = ["Stop", "SubagentStop"] as const satisfies ReadonlyArray<ClaudeHookEvent>;
+/**
+ * The events on which each host honours each answer, the one source `supports`,
+ * `ALLOWED_DECISIONS` and `AllowedTag` read. It mirrors the bash library's
+ * `hook_supports` and `okf/references/*-plugin-format.md`.
+ *
+ * @remarks
+ * `Allow`, `Ask` and `Deny` are honoured on `PreToolUse` by both hosts and, on
+ * Claude Code only, on `permission` events (and `Deny` also on `denyOnly`).
+ * `SystemMessage` is honoured on Claude Code on every event but
+ * `noSystemMessage`, and never on Copilot. `Noop`, `Raw` and `Rewake` work everywhere.
+ *
+ * @public
+ */
+export const ANSWER_EVENTS = {
+	permission: ["PreToolUse", "PreModelSwitch"],
+	denyOnly: ["PreSkillShellCommand"],
+	noSystemMessage: [
+		"Setup",
+		"InstructionsLoaded",
+		"MessageDisplay",
+		"Notification",
+		"StopFailure",
+		"ConfigChange",
+		"DirectoryAdded",
+		"WorktreeCreate",
+		"WorktreeRemove",
+		"PreCompact",
+		"PostCompact",
+		"SessionEnd",
+		"Elicitation",
+		"ElicitationResult",
+	],
+	context: {
+		claude: [
+			"SessionStart",
+			"SubagentStart",
+			"PostModelSwitch",
+			"UserPromptSubmit",
+			"UserPromptExpansion",
+			"PreToolUse",
+			"PostToolUse",
+			"PostToolUseFailure",
+			"PostToolBatch",
+			"Stop",
+			"SubagentStop",
+		],
+		copilot: ["SessionStart", "SubagentStart", "PostToolUse", "Notification"],
+	},
+	block: {
+		claude: [
+			"UserPromptSubmit",
+			"UserPromptExpansion",
+			"PreSkillShellCommand",
+			"PostToolUse",
+			"PostToolBatch",
+			"Stop",
+			"SubagentStop",
+			"ConfigChange",
+			"PreCompact",
+			"TaskCreated",
+			"TaskCompleted",
+			"TeammateIdle",
+			"PreModelSwitch",
+			"Elicitation",
+			"ElicitationResult",
+		],
+		copilot: ["Stop", "SubagentStop"],
+	},
+} as const satisfies {
+	readonly permission: ReadonlyArray<ClaudeHookEvent>;
+	readonly denyOnly: ReadonlyArray<ClaudeHookEvent>;
+	readonly noSystemMessage: ReadonlyArray<ClaudeHookEvent>;
+	readonly context: Readonly<Record<HookHost, ReadonlyArray<ClaudeHookEvent>>>;
+	readonly block: Readonly<Record<HookHost, ReadonlyArray<ClaudeHookEvent>>>;
+};
 
 const has = (events: ReadonlyArray<string>, event: string): boolean => events.includes(event);
 
@@ -121,17 +143,17 @@ export const supports = (host: HookHost, tag: DecisionTag, event: string): boole
 		case "Rewake":
 			return true;
 		case "SystemMessage":
-			return host === "claude" && !has(CLAUDE_NO_SYSTEM_MESSAGE, event);
+			return host === "claude" && !has(ANSWER_EVENTS.noSystemMessage, event);
 		case "Allow":
 		case "Deny":
 		case "Ask":
 			if (event === "PreToolUse") return true;
 			if (host !== "claude") return false;
-			return event === "PreModelSwitch" || (tag === "Deny" && event === "PreSkillShellCommand");
+			return has(ANSWER_EVENTS.permission, event) || (tag === "Deny" && has(ANSWER_EVENTS.denyOnly, event));
 		case "Context":
-			return has(host === "claude" ? CLAUDE_CONTEXT : COPILOT_CONTEXT, event);
+			return has(ANSWER_EVENTS.context[host], event);
 		case "Block":
-			return has(host === "claude" ? CLAUDE_BLOCK : COPILOT_BLOCK, event);
+			return has(ANSWER_EVENTS.block[host], event);
 	}
 };
 
@@ -166,14 +188,8 @@ export const ALLOWED_DECISIONS: Readonly<Record<ClaudeHookEvent, ReadonlyArray<D
 ) as unknown as Record<ClaudeHookEvent, ReadonlyArray<DecisionTag>>;
 
 /**
- * The decision tags event `E` takes, as a type: the same set `ALLOWED_DECISIONS` holds.
- *
- * @remarks
- * Each branch spells out an event list from `supports`: the permission events, the
- * `Context` events of Claude Code and Copilot, their `Block` events, and every event
- * but the ones whose `systemMessage` Claude Code discards. They are written out here
- * rather than derived from those lists, so the published declarations name no
- * internal constant; a change to one list must be made in both places.
+ * The decision tags event `E` takes, as a type: the same set `ALLOWED_DECISIONS`
+ * holds, read from {@link ANSWER_EVENTS}.
  *
  * @public
  */
@@ -181,58 +197,19 @@ export type AllowedTag<E extends ClaudeHookEvent> =
 	| "Noop"
 	| "Raw"
 	| "Rewake"
-	| (E extends "PreToolUse" | "PreModelSwitch" ? "Allow" | "Ask" : never)
-	| (E extends "PreToolUse" | "PreModelSwitch" | "PreSkillShellCommand" ? "Deny" : never)
+	| (E extends (typeof ANSWER_EVENTS)["permission"][number] ? "Allow" | "Ask" : never)
+	| (E extends (typeof ANSWER_EVENTS)["permission"][number] | (typeof ANSWER_EVENTS)["denyOnly"][number]
+			? "Deny"
+			: never)
 	| (E extends
-			| "SessionStart"
-			| "SubagentStart"
-			| "PostModelSwitch"
-			| "UserPromptSubmit"
-			| "UserPromptExpansion"
-			| "PreToolUse"
-			| "PostToolUse"
-			| "PostToolUseFailure"
-			| "PostToolBatch"
-			| "Stop"
-			| "SubagentStop"
-			| "Notification"
+			| (typeof ANSWER_EVENTS)["context"]["claude"][number]
+			| (typeof ANSWER_EVENTS)["context"]["copilot"][number]
 			? "Context"
 			: never)
-	| (E extends
-			| "UserPromptSubmit"
-			| "UserPromptExpansion"
-			| "PreSkillShellCommand"
-			| "PostToolUse"
-			| "PostToolBatch"
-			| "Stop"
-			| "SubagentStop"
-			| "ConfigChange"
-			| "PreCompact"
-			| "TaskCreated"
-			| "TaskCompleted"
-			| "TeammateIdle"
-			| "PreModelSwitch"
-			| "Elicitation"
-			| "ElicitationResult"
+	| (E extends (typeof ANSWER_EVENTS)["block"]["claude"][number] | (typeof ANSWER_EVENTS)["block"]["copilot"][number]
 			? "Block"
 			: never)
-	| (E extends
-			| "Setup"
-			| "InstructionsLoaded"
-			| "MessageDisplay"
-			| "Notification"
-			| "StopFailure"
-			| "ConfigChange"
-			| "DirectoryAdded"
-			| "WorktreeCreate"
-			| "WorktreeRemove"
-			| "PreCompact"
-			| "PostCompact"
-			| "SessionEnd"
-			| "Elicitation"
-			| "ElicitationResult"
-			? never
-			: "SystemMessage");
+	| (E extends (typeof ANSWER_EVENTS)["noSystemMessage"][number] ? never : "SystemMessage");
 
 /**
  * The decisions event `E` takes.
