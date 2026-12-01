@@ -124,7 +124,7 @@ export interface HookIo {
  *
  * @public
  */
-export const HOOK_IO: Readonly<Record<ClaudeHookEvent, HookIo>> = {
+export const HOOK_IO = {
 	SessionStart: {
 		input: input(
 			"SessionStart",
@@ -892,4 +892,4 @@ export const HOOK_IO: Readonly<Record<ClaudeHookEvent, HookIo>> = {
 			discards: ["continue", "systemMessage"],
 		}),
 	},
-};
+} as const satisfies Readonly<Record<ClaudeHookEvent, HookIo>>;

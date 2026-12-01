@@ -10,3 +10,19 @@
  */
 
 export * from "./contract/index.js";
+export type {
+	EventBuilder,
+	EventInput,
+	HandlerResult,
+	HookModule,
+	HookServices,
+	ToolEventInput,
+	ToolInput,
+} from "./hook.js";
+export { Hook, HookModuleTypeId, isHookModule } from "./hook.js";
+export { main } from "./main.js";
+export type { HookContextOptions, HookContextShape } from "./runtime/context.js";
+export { HookContext } from "./runtime/context.js";
+export type { HookModuleSource, RunIo, RunResult } from "./runtime/runner.js";
+export { DESCRIBE_FLAG, runHook } from "./runtime/runner.js";
+export { HOOKS_VERSION } from "./version.js";
