@@ -38,10 +38,10 @@ sources:
     title: The usage-error and NotImplemented exit-code cases
 generated:
   by: okfit/claude-code
-  at: 2026-12-01T19:52:51Z
+  at: 2026-12-01T20:22:28Z
 x-okfit-integrity:
   generated:
-    body: 8fb862de9ef19d89
+    body: e39bc4f36322fd1f
 ---
 
 # The pluginfinity command line
@@ -54,7 +54,7 @@ The promise the `pluginfinity` bin makes to the people, agents and CI jobs that 
 | :-- | :-- |
 | `pluginfinity init [dir]` | Stub. Takes `--layout root\|plugin\|plugins`, `--name`, `--pm pnpm\|npm\|yarn\|bun`, `--target`, `--no-changesets`, `--no-ci` and `--yes`, checks them, then fails with `NotImplemented`. |
 | `pluginfinity plugin add <name>` | Stub. Takes `--target` and `--dir`, checks the name, then fails with `NotImplemented`. A bare `pluginfinity plugin` prints the group's help. |
-| `pluginfinity build [path]` | Renders each enabled target's manifest, hooks, skills, agents and MCP and LSP server config, with the shipped hook scripts, monitors, server launchers, `files` entries, skill files and the injected hook, server, log and monitor libraries, into `builds/<id>/` beside the config, writing only files that differ, and prints what it added, changed and removed, with the build's notes: what each target dropped, degraded or omitted ([decision](../decisions/build-notes-cover-hooks-and-monitors.md)). Takes `--target`, `--all`, `--config`, `--check` (rebuild in memory, compare with `builds/`, and fail with `BuildStale` on any difference, writing nothing) and `--report` (for people, print every [count](../decisions/plugin-budgets.md) beside its budget under each target). |
+| `pluginfinity build [path]` | Renders each enabled target's manifest, hooks, skills, agents and MCP and LSP server config, with the shipped hook scripts, monitors, server launchers, `files` entries, skill files and the injected hook, server, log and monitor libraries, into `builds/<id>/` beside the config, writing only files that differ, and prints what it added, changed and removed, with the build's notes: what each target dropped, degraded or omitted ([decision](../decisions/build-notes-cover-hooks-and-monitors.md)). A plugin with a [module hook](../decisions/module-hooks.md) has its bundle run once, in a temporary directory, on every `build`, `build --check` and `validate`, so the module's top-level code runs then, with only `PATH`, `HOME` and `TMPDIR` from the caller's environment. Takes `--target`, `--all`, `--config`, `--check` (rebuild in memory, compare with `builds/`, and fail with `BuildStale` on any difference, writing nothing under `builds/`) and `--report` (for people, print every [count](../decisions/plugin-budgets.md) beside its budget under each target). |
 | `pluginfinity validate [path]` | Requires current builds (`BuildStale` otherwise), then runs each host's check: `claude plugin validate` on `builds/claude/`, and a `copilot --plugin-dir` plugin listing that must load `builds/copilot/` under its manifest name and version (`HostRejected` otherwise). Takes `--target`, `--all`, `--config`, `--no-host` (skip the host CLIs) and `--report`, as `build` does. |
 | `pluginfinity lint [path]` | Works. Checks the prose of each skill and agent source file against the [sentence rules](../decisions/prose-lint.md) and prints each file's findings and a total. Takes `--all`, `--config`, `--max <n>` (exit 1 when there are more findings than `n`), `--changed` (check only the files git reports as changed or untracked, and fail with `ChangesUnknown` when git cannot say) and `--advisory` (list the advisory findings for people). It takes no `--target`: it reads the source. |
 | `pluginfinity doctor [path]` | Works. Reports on the runtime, the host CLIs, the tools and the config. Takes `--all`, `--config` and `--strict`. |

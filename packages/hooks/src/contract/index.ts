@@ -47,7 +47,7 @@ export const hookSchemaFiles = (): ReadonlyArray<HookSchemaFile> => [
 ];
 export { matcherApplies } from "../runtime/input.js";
 export type { AllowedTag, Decision, DecisionTag, EventDecision, HookHost } from "./decisions.js";
-export { ALLOWED_DECISIONS, makeDecision, supports } from "./decisions.js";
+export { ALLOWED_DECISIONS, DECISION_TAGS, makeDecision, supports } from "./decisions.js";
 export type { ComponentKind } from "./facts.js";
 export { FACTS_SCHEMA_VERSION, Facts, decodeFacts, factsHas, factsToolName, factsToolPrefix } from "./facts.js";
 export type { Encoded, WireContext } from "./wire.js";

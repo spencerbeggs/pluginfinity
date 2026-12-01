@@ -135,7 +135,12 @@ export const supports = (host: HookHost, tag: DecisionTag, event: string): boole
 	}
 };
 
-const TAGS: ReadonlyArray<DecisionTag> = [
+/**
+ * Every `Decision` tag.
+ *
+ * @public
+ */
+export const DECISION_TAGS: ReadonlyArray<DecisionTag> = [
 	"Noop",
 	"Allow",
 	"Deny",
@@ -156,7 +161,7 @@ const TAGS: ReadonlyArray<DecisionTag> = [
 export const ALLOWED_DECISIONS: Readonly<Record<ClaudeHookEvent, ReadonlyArray<DecisionTag>>> = Object.fromEntries(
 	CLAUDE_HOOK_EVENTS.map((event) => [
 		event,
-		TAGS.filter((tag) => supports("claude", tag, event) || supports("copilot", tag, event)),
+		DECISION_TAGS.filter((tag) => supports("claude", tag, event) || supports("copilot", tag, event)),
 	]),
 ) as unknown as Record<ClaudeHookEvent, ReadonlyArray<DecisionTag>>;
 

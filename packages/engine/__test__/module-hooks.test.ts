@@ -89,6 +89,19 @@ describe("build with module hooks", () => {
 			}),
 		);
 
+		it.effect("runs the build's load probe without the caller's environment", () =>
+			Effect.gen(function* () {
+				const root = yield* modulePlugin(moduleConfig({ matcher: "Bash", module: "hooks/guard.ts" }), {
+					"hooks/guard.ts": `if (process.env.PF_TEST_SECRET !== undefined) throw new Error("saw the secret");\n${GUARD}`,
+				});
+				process.env.PF_TEST_SECRET = "hunter2";
+				const built = yield* build({ selection: nearest(root), targets: [], check: false }).pipe(
+					Effect.ensuring(Effect.sync(() => delete process.env.PF_TEST_SECRET)),
+				);
+				assert.lengthOf(built, 2);
+			}),
+		);
+
 		const problems: ReadonlyArray<readonly [string, string, Record<string, unknown>, Record<string, string>, string?]> =
 			[
 				["missing", "a module that does not exist", { matcher: "Bash", module: "hooks/nope.ts" }, {}],

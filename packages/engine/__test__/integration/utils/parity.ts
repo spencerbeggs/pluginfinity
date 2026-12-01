@@ -158,7 +158,7 @@ const respond = (input: Readonly<Record<string, unknown>>) =>
 
 export const runTs = (root: string, c: Case): Promise<Leg> => {
 	const state = mkdtempSync(join(tmpdir(), "pf-parity-state-"));
-	const module = (Hook[c.event].make as (handler: (input: never) => unknown) => never)(respond as never);
+	const module = (Hook[c.event].make as unknown as (handler: (input: never) => unknown) => never)(respond as never);
 	return Effect.runPromise(
 		runHook(module, {
 			argv: [],

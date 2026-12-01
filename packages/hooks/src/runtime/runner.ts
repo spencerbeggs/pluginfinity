@@ -1,7 +1,8 @@
 import type { FileSystem, Path } from "effect";
-import { Cause, Effect, Exit, Result, Schema } from "effect";
+import { Cause, Effect, Exit, Option, Result, Schema } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 import type { Decision, HookHost } from "../contract/decisions.js";
+import { DECISION_TAGS } from "../contract/decisions.js";
 import { HOOK_IO } from "../contract/events.js";
 import type { ClaudeHookEvent } from "../contract/hook-events.js";
 import { CLAUDE_HOOK_EVENTS } from "../contract/hook-events.js";
@@ -107,12 +108,34 @@ const decodeInput = (ctx: HookContextShape, module: HookModule, event: ClaudeHoo
 		);
 	});
 
+class NotADecision extends Schema.TaggedError<NotADecision>()("NotADecision", {
+	message: Schema.String,
+}) {}
+
+const TAGS: ReadonlySet<unknown> = new Set(DECISION_TAGS);
+
+const isDecision = (value: unknown): value is Decision =>
+	typeof value === "object" && value !== null && TAGS.has((value as { _tag?: unknown })._tag);
+
+const isThenable = (value: unknown): value is PromiseLike<unknown> =>
+	typeof value === "object" && value !== null && typeof (value as { then?: unknown }).then === "function";
+
+/** A handler's value as one Effect of a decision: a Result, an Effect, a promise (from an async handler) or a plain value. */
 const lift = (value: unknown): Effect.Effect<Decision, unknown, HookContext> => {
-	if (Result.isResult(value))
-		return Result.isSuccess(value) ? Effect.succeed(value.success as Decision) : Effect.fail(value.failure);
-	if (Effect.isEffect(value)) return value as Effect.Effect<Decision, unknown, HookContext>;
-	return Effect.succeed(value as Decision);
+	const checked = (inner: unknown): Effect.Effect<Decision, NotADecision> =>
+		isDecision(inner)
+			? Effect.succeed(inner)
+			: Effect.fail(new NotADecision({ message: `the handler returned ${describe(inner)}, which is not a decision` }));
+	if (Result.isResult(value)) return Result.isSuccess(value) ? checked(value.success) : Effect.fail(value.failure);
+	if (Effect.isEffect(value)) return Effect.flatMap(value as Effect.Effect<unknown, unknown, HookContext>, checked);
+	if (isThenable(value)) {
+		return Effect.flatMap(Effect.tryPromise({ try: () => Promise.resolve(value), catch: (cause) => cause }), lift);
+	}
+	return checked(value);
 };
+
+const describe = (value: unknown): string =>
+	value === undefined ? "undefined" : value === null ? "null" : typeof value === "object" ? "an object" : typeof value;
 
 /** Run `effect` with console and stdout writes captured, so a handler cannot corrupt the one response. */
 const captured = <A, E, R>(ctx: HookContextShape, effect: Effect.Effect<A, E, R>) => {
@@ -221,9 +244,21 @@ export const runHook = (
 			return NOOP;
 		}
 
+		// A tool-typed handler answers only for its tools; the entry's matcher may let others through.
+		if (module.tools !== undefined && typeof input.tool_name === "string") {
+			const name = input.tool_name;
+			const named = module.tools.some((tool) => tool === name || Option.getOrUndefined(ctx.toolName(tool)) === name);
+			if (!named) {
+				yield* ctx.debug(`a hook for ${module.tools.join(", ")} skipped ${name}`);
+				return NOTHING;
+			}
+		}
+
+		const wire = { host, event, plugin: ctx.plugin, asyncRewake: io.env.PLUGINFINITY_ASYNC_REWAKE === "1" };
 		const handled = Effect.gen(function* () {
 			const decoded = yield* decodeInput(ctx, module, module.event, input);
-			return yield* lift((module.handler as (input: unknown) => unknown)(decoded));
+			const decision = yield* lift((module.handler as (input: unknown) => unknown)(decoded));
+			return encodeDecision(wire, decision);
 		});
 		const exit = yield* Effect.exit(
 			captured(
@@ -232,11 +267,5 @@ export const runHook = (
 			),
 		).pipe(Effect.provideService(HookContext, ctx));
 		if (Exit.isFailure(exit)) return yield* failed(ctx, input, firstLine(exit.cause));
-		return yield* toResult(
-			ctx,
-			encodeDecision(
-				{ host, event, plugin: ctx.plugin, asyncRewake: io.env.PLUGINFINITY_ASYNC_REWAKE === "1" },
-				exit.value,
-			),
-		);
+		return yield* toResult(ctx, exit.value);
 	});

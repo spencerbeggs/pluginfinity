@@ -38,7 +38,8 @@ hooks: {
 
 - `Hook.<Event>.make(handler)` types `event` as that event's input. `{ tool }` names one tool or a list, and types `event.tool_input` from the built-in tool's schema. An MCP tool's input is a plain record.
 - The config's `matcher` is what the host filters on, and `tool` only types the input. The build fails (`tool-not-matched`) when `tool` names a tool the matcher never matches.
-- A handler returns a decision, a `Result` of one, or an `Effect` of one. It can only return the answers its event takes: `Hook.Stop.make(() => Hook.deny("x"))` is a type error.
+- A handler returns a decision, a `Result` of one, an `Effect` of one, or a promise of one from an `async` handler. Anything else is a failure. A handler with `{ tool }` runs only for those tools, whatever else the entry's matcher lets through.
+- A handler can only return the answers its event takes: `Hook.Stop.make(() => Hook.deny("x"))` is a type error.
 - The entry takes every program field: `timeout`, `fallback`, `failClosed`, `if`, `async`, `asyncRewake` and `statusMessage`. `maxBytes` caps the bundle, and defaults to 768 KiB.
 
 ## Services
@@ -58,7 +59,7 @@ An `Effect` handler may require `HookContext`, `FileSystem`, `Path` and `ChildPr
 
 - Any failure fails open: a typed failure, a defect, a module whose top level throws, or `node` missing from `PATH`. The hook logs to `error.log` and answers nothing. With `failClosed: true` it denies or blocks as a bash hook does.
 - The input is decoded to type it, never to gate the hook. Copilot sends no `tool_use_id` or `transcript_path`, so a field the schema calls required can be absent there. Check before you rely on one, and read `debug.log` for the decode message.
-- `console.log` and writes to stdout inside the handler go to `debug.log`, so they cannot corrupt the one answer.
+- Nothing but the answer reaches stdout. Output inside the handler goes to `debug.log`, and output from top-level code or a late timer goes to stderr.
 
 ## Testing
 
@@ -82,4 +83,4 @@ it.effect("denies rm -rf /", () =>
 
 ## What the build checks
 
-The build does not type-check. Run `tsc` on the plugin yourself. It does fail with `ModuleHookInvalid` when the module is missing, when it does not bundle (`bundle-failed`), when it does not load or has no module hook as its default export (`load-failed`), when its event is not the entry's (`wrong-event`), and when the bundle is over `maxBytes` (`too-large`). TypeScript files under `hooks/` are bundled and never shipped.
+The build runs each bundle once, so the module's top-level code runs on every `build`, `build --check` and `validate`, with only `PATH`, `HOME` and `TMPDIR` from the environment. Keep side effects out of the top level. The build does not type-check. Run `tsc` on the plugin yourself. It does fail with `ModuleHookInvalid` when the module is missing, when it does not bundle (`bundle-failed`), when it does not load or has no module hook as its default export (`load-failed`), when its event is not the entry's (`wrong-event`), and when the bundle is over `maxBytes` (`too-large`). TypeScript files under `hooks/` are bundled and never shipped.

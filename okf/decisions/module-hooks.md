@@ -33,10 +33,10 @@ sources:
     title: The three-way hook library parity suite
 generated:
   by: okfit/claude-code
-  at: 2026-12-01T20:15:52Z
+  at: 2026-12-01T20:22:28Z
 x-okfit-integrity:
   generated:
-    body: 6be33cafdbad7032
+    body: d678e51239c42fc5
 ---
 
 # A module hook is TypeScript the CLI bundles, written with a published @pluginfinity/hooks that owns the hook contract
@@ -57,6 +57,8 @@ Some hooks need a library, not shell text: a `PreToolUse` guard that must tell w
 ## Consequences
 
 - A plugin with a module hook adds four devDependencies, and an author runs `tsc` for type safety.
+- `build`, `build --check` and `validate` run each bundle once to read it, which runs the module's top-level code and its imports' on the building machine. The probe gets only `PATH`, `HOME` and `TMPDIR`, so a CI job's secrets do not reach it, but a pull request that adds a module hook runs its code in CI as any build script would.
+- The runner owns stdout from its first line: every other write, from top-level code or a timer that fires after the handler, goes to stderr. A handler answers only for the tools it names, whatever its matcher lets through, an `async` handler is awaited, and a value that is not a decision fails like any other error.
 - A module hook starts in about 45 ms against about 25 ms for bare `node` (dogfood guard, Node 26.13.1, macOS arm64, 2026-12-01).
 - `@pluginfinity/hooks` is the second library surface after `defineConfig`, which amends [the CLI decision](pluginfinity-is-a-cli-application.md); it stays private until the first publish.
 - The parity suite's Zig leg skips where `zig` is absent. CI runs in the shared release workflow, which installs no Zig yet; a job that does sets `PLUGINFINITY_REQUIRE_ZIG=1`.

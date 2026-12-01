@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { assert, describe, it } from "@effect/vitest";
 import { Effect, Result } from "effect";
 import { Hook, closedResponse, encodeDecision, makeDecision } from "../src/index.js";
+import { runHookModule } from "../src/testing.js";
 import { HOOKS_VERSION } from "../src/version.js";
 import { run } from "./utils/run.js";
 
@@ -42,7 +43,13 @@ describe("runHook", () => {
 					Effect.succeed(event.tool_input.command.startsWith("rm") ? Hook.deny("no") : Hook.allow()),
 				);
 				for (const module of [plain, result, effect]) {
-					const answer = yield* run(module, { input, host, event: "PreToolUse" });
+					const facts = host === "copilot" ? { tools: { names: { Bash: "bash" } } } : undefined;
+					const answer = yield* run(module, {
+						input,
+						host,
+						event: "PreToolUse",
+						...(facts === undefined ? {} : { facts }),
+					});
 					assert.strictEqual(answer.stdout, DENY(host));
 					assert.strictEqual(answer.exitCode, 0);
 				}
@@ -185,5 +192,48 @@ describe("runHook", () => {
 			});
 			assert.deepStrictEqual({ exitCode: answer.exitCode, stderr: answer.stderr }, { exitCode: 2, stderr: "look\n" });
 		}),
+	);
+
+	it.effect("awaits an async handler, so its deny is not lost", () =>
+		Effect.gen(function* () {
+			const module = Hook.PreToolUse.make((async () => Hook.deny("no")) as never);
+			const answer = yield* run(module, { input: preToolUse("ls") });
+			assert.strictEqual(answer.stdout, DENY("claude"));
+		}),
+	);
+
+	it.effect("treats a value that is not a decision as a failure, closed when asked", () =>
+		Effect.gen(function* () {
+			for (const value of [undefined, { allow: true }, "deny"]) {
+				const module = Hook.PreToolUse.make((() => value) as never);
+				const open = yield* run(module, { input: preToolUse("ls") });
+				assert.strictEqual(open.stdout, "");
+				assert.match(errorLog(open.state), /failed during PreToolUse: .*not a decision/);
+				const closed = yield* run(module, { input: preToolUse("ls"), env: { PLUGINFINITY_FAIL_CLOSED: "1" } });
+				assert.include(closed.stdout, '"permissionDecision":"deny"');
+			}
+		}),
+	);
+
+	it.effect("skips a tool-typed handler for another tool, on either host's spelling", () =>
+		Effect.gen(function* () {
+			let calls = 0;
+			const module = Hook.PreToolUse.make({ tool: "Bash" }, () => {
+				calls++;
+				return Hook.deny("no");
+			});
+			const read = { ...preToolUse("ls"), tool_name: "Read", tool_input: { file_path: "/a" } };
+			const skipped = yield* run(module, { input: read, env: { PLUGINFINITY_FAIL_CLOSED: "1" } });
+			assert.strictEqual(skipped.stdout, "");
+			assert.strictEqual(calls, 0);
+			// On Copilot the input names the tool as facts.json spells it.
+			const ran = yield* runHookModule(module, {
+				input: { tool_name: "bash", tool_input: { command: "ls" } },
+				host: "copilot",
+				facts: { tools: { names: { Bash: "bash" } } },
+			});
+			assert.strictEqual(ran.decision?._tag, "Deny");
+			assert.strictEqual(calls, 1);
+		}).pipe(Effect.scoped),
 	);
 });

@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { Run } from "@effected/commands";
 import type { HookEntry } from "@pluginfinity/core";
 import { matcherApplies } from "@pluginfinity/hooks/contract";
-import { Effect, FileSystem, Option, Path, Schema } from "effect";
+import { Config, Effect, FileSystem, Option, Path, Schema } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 import { ChildProcess } from "effect/process";
 import { rolldown } from "rolldown";
@@ -60,6 +60,14 @@ const hooksVersion = (dir: string): Effect.Effect<Option.Option<string>, never, 
 			if (path.dirname(at) === at) return Option.none();
 		}
 	});
+
+// What the build's load probe inherits: only what node needs to start.
+const probeEnv = Effect.forEach(["PATH", "HOME", "TMPDIR"], (name) =>
+	Config.option(Config.String(name)).pipe(
+		Effect.map((value) => [name, Option.getOrUndefined(value)] as const),
+		Effect.orElseSucceed(() => [name, undefined] as const),
+	),
+).pipe(Effect.map((pairs) => Object.fromEntries(pairs.filter(([, value]) => value !== undefined))));
 
 /**
  * Bundle one module hook from the plugin's own install into a single ESM file,
@@ -140,9 +148,18 @@ export const bundleModuleHook = (
 			yield* fs
 				.writeFileString(probe, chunk.code)
 				.pipe(Effect.mapError((error) => invalid("load-failed", error.message)));
-			const ran = yield* Run.collect(ChildProcess.make("node", [probe, DESCRIBE_FLAG], { cwd: dir }), {
-				timeout: "10 seconds",
-			}).pipe(Effect.mapError((error) => invalid("load-failed", error.message)));
+			const ran = yield* Run.collect(
+				ChildProcess.make("node", [probe, DESCRIBE_FLAG], {
+					cwd: dir,
+					// The probe runs the module's top-level code: give it nothing of the caller's environment
+					// (a CI job's secrets) beyond what node needs to start.
+					extendEnv: false,
+					env: yield* probeEnv,
+				}),
+				{
+					timeout: "10 seconds",
+				},
+			).pipe(Effect.mapError((error) => invalid("load-failed", error.message)));
 			if (ran.exitCode !== 0) {
 				const why = ran.stderr
 					.trim()
