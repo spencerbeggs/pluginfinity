@@ -53,10 +53,9 @@ jobs:
           config-dependencies: |
             @savvy-web/pnpm-plugin-silk
             @effected/pnpm-plugin-effected
+            @vitest-agent/pnpm-plugin-vitest-agent
           dependencies: |
             @savvy-web/*
-            @vitest-agent/*
-            @effected/*
             @okfit/*
           run: |
             pnpm savvy init
