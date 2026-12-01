@@ -6,11 +6,18 @@
 	"license": "MIT",
 	"type": "module",
 	"scripts": {
+		"bench": "node bench/run.mjs",
 		"build": "pluginfinity build",
 		"types:check": "tsc --noEmit",
 		"validate": "pluginfinity validate"
 	},
 	"devDependencies": {
-		"pluginfinity": "workspace:*"
+		"@effect/platform-node": "catalog:effected",
+		"@effect/vitest": "catalog:effected",
+		"@effected/shell": "catalog:effected",
+		"@pluginfinity/hooks": "workspace:*",
+		"effect": "catalog:effected",
+		"pluginfinity": "workspace:*",
+		"rolldown": "^1.3.4"
 	}
 }

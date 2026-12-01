@@ -8,6 +8,15 @@
 * Updated The pluginfinity command line
 * Updated pluginfinity companion plugin
 * Updated pluginfinity lint checks the prose of skills and agents against sentence rules, and never fails by default
+* Updated @pluginfinity/core
+* Added @pluginfinity/hooks
+* Updated pluginfinity_hooks, the Zig hook library
+* Updated pluginfinity.config.ts
+* Updated dogfood plugin fixture
+* Added A module hook is TypeScript the CLI bundles, written with a published @pluginfinity/hooks that owns the hook contract
+* Updated The tool packages pin Effect and the kit exactly, so pluginfinity's closure is sealed
+* Updated pluginfinity is a CLI application in its own repository
+* Added Module hook size and start-up against a hook with no library, 2026-12-01
 
 ## 2026-11-29
 

@@ -40,8 +40,10 @@
 		"@effected/workspaces": "catalog:effected:exact",
 		"@effected/yaml": "catalog:effected:exact",
 		"@pluginfinity/core": "workspace:*",
+		"@pluginfinity/hooks": "workspace:*",
 		"@pluginfinity/targets": "workspace:*",
-		"jiti": "^2.6.1"
+		"jiti": "^2.6.1",
+		"rolldown": "^1.3.4"
 	},
 	"devDependencies": {
 		"@effect/platform-node": "catalog:effected",

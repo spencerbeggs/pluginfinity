@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { CLAUDE_HOOK_EVENTS, HookEntry, Hooks, makeHooks } from "../src/index.js";
+import { CLAUDE_HOOK_EVENTS, HookEntry, Hooks, hookHandler, makeHooks } from "../src/index.js";
 import { decodeStrict } from "./utils/decode.js";
 
 const decodeEntry = decodeStrict(HookEntry);
@@ -37,7 +37,26 @@ describe("HookEntry", () => {
 		}),
 	);
 
+	it.effect("accepts a module hook with a matcher, a size limit and the program fields", () =>
+		Effect.gen(function* () {
+			const entry = {
+				module: "hooks/pre-tool-use/guard.ts",
+				matcher: "Bash",
+				timeout: 10,
+				maxBytes: 2_000_000,
+				failClosed: true,
+				async: false,
+			} as const;
+			assert.deepStrictEqual(yield* decodeEntry(entry), entry);
+			assert.strictEqual(hookHandler(yield* decodeEntry(entry)), "command");
+		}),
+	);
+
 	const rejected: ReadonlyArray<readonly [string, unknown]> = [
+		["both module and script", { module: "hooks/x.ts", script: "hooks/x.sh" }],
+		["a module with args", { module: "hooks/x.ts", args: [] }],
+		["a zero maxBytes", { module: "hooks/x.ts", maxBytes: 0 }],
+		["a module outside the plugin root", { module: "../x.ts" }],
 		["both script and command", { script: "hooks/x.sh", command: "x" }],
 		["command with args", { command: "x", args: [] }],
 		["neither script nor command", { matcher: "Bash" }],

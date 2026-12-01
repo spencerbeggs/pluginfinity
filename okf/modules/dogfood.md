@@ -37,10 +37,10 @@ sources:
     title: The doctor smoke test that runs inside the fixture
 generated:
   by: okfit/claude-code
-  at: 2026-11-29T20:15:16Z
+  at: 2026-12-01T20:26:00Z
 x-okfit-integrity:
   generated:
-    body: ed5570cd90b97773
+    body: 5a8134c6b099532a
 ---
 
 # dogfood plugin fixture
@@ -62,6 +62,12 @@ x-okfit-integrity:
 Eight scripts under `hooks/` exercise every feature of the [hook library](../decisions/hook-library-is-build-injected.md) on both targets, each firing on a marker string: SessionStart and SubagentStart add context, UserPromptSubmit shows a system message, PreToolUse denies a command holding the deny marker, a second PreToolUse hook on `Read` crashes on purpose to prove the library fails open, PostToolUse adds context, a PostToolUse hook on `Edit|Write` reads the edited path and adds context naming it, and Stop blocks once while a marker file exists. Each script assigns its input to a variable first, so a failed read aborts and fails open.[^config]
 
 `__test__/hooks.bats` runs the built scripts from `builds/<target>/` through the carrier's [bats helper](pluginfinity.md), with JSON fixtures under `__test__/fixtures/`, including a Copilot-shaped Read for the crash test.[^hooks-suite] The post-edit hook (`hooks/post-edit.sh`) reads `tool_input.file_path`, which the library aliases to Copilot's `path`, so its test covers both input shapes on both targets; it is also the source of the post-edit recipe in the [companion plugin](pluginfinity-plugin.md).[^post-edit] `pnpm test:bats` runs it with the engine's library suite, and a build has to be current first.
+
+## Module hook
+
+`hooks/pre-tool-use/guard.ts` is a [module hook](hooks.md) on `PreToolUse` for `Bash` (timeout 10): it denies a command that redirects or `tee`s into `share/`, which it reads with `@effected/shell` at every depth of substitution, and denies one whose target it cannot read. The build bundles it into `hooks/pre-tool-use/guard.mjs`, and ships no TypeScript. `__test__/guard.test.ts` runs it in-process through `@pluginfinity/hooks/testing`, and a `hooks.bats` test runs the built bundle through its own dispatch line. The plugin takes `@pluginfinity/hooks`, `effect`, `@effect/platform-node` and `@effected/shell` as devDependencies for it.
+
+`bench/` holds a benchmark, `pnpm bench`, that bundles the guard, the same guard with no library (`bench/raw.ts`) and with only the substring test (`bench/minimal.ts`), and probes of what the runtime is made of, and reports each one's size and start-up ([measurement](../measurements/module-hook-weight-2026-12-01.md)). It ships nothing: `bench/` is neither under `hooks/` nor in `files`, and `rolldown` is a devDependency for it.
 
 ## Monitors and logging
 

@@ -129,6 +129,35 @@ export const hookBinaries = (events: ReadonlyArray<TargetHookEvent>): ReadonlyAr
 export const BINARY_DISPATCH =
 	'r=$1; shift; s=$(uname -s); e=; case "$s" in MINGW*|MSYS*|CYGWIN*) s=Windows; e=.exe;; esac; b="$0-$s-$(uname -m)$e"; [ -x "$b" ] || exit "${PLUGINFINITY_FAIL_CLOSED:-0}"; PLUGINFINITY_ROOT="$r" exec "$b" "$@"';
 
+/**
+ * The `sh -c` program a `module` entry runs: `$0` is the bundle's path and `$1`
+ * the plugin root (handed to the hook as `PLUGINFINITY_ROOT`). With no `node`
+ * on PATH it exits 0 with no output, so the hook fails open; on a `failClosed`
+ * entry it exits 1, as a missing binary does. It holds no single quote, so it
+ * can sit inside a pair.
+ *
+ * @public
+ */
+export const MODULE_DISPATCH =
+	'r=$1; shift; command -v node >/dev/null 2>&1 || exit "${PLUGINFINITY_FAIL_CLOSED:-0}"; PLUGINFINITY_ROOT="$r" exec node "$0" "$@"';
+
+/**
+ * The file a `module` entry's bundle is written to: the module's path with its
+ * extension replaced by `.mjs`.
+ *
+ * @public
+ */
+export const bundledPath = (module: string): string => `${module.replace(/\.[cm]?[jt]sx?$/, "")}.mjs`;
+
+/**
+ * Every `module` path the given events run.
+ *
+ * @public
+ */
+export const hookModules = (events: ReadonlyArray<TargetHookEvent>): ReadonlyArray<string> => [
+	...new Set(events.flatMap((event) => event.entries.flatMap((entry) => ("module" in entry ? [entry.module] : [])))),
+];
+
 // Claude Code ignores `onFailure` on these: a block there sends Claude back to
 // work, and it cannot repair a hook that will not run.
 const ON_FAILURE_INERT: ReadonlySet<string> = new Set(["Stop", "SubagentStop", "TaskCompleted", "TeammateIdle"]);
@@ -329,7 +358,7 @@ export const entryEnv = (
 	PLUGINFINITY_EVENT: event,
 	...(entry.failClosed === true ? { PLUGINFINITY_FAIL_CLOSED: "1" } : {}),
 	...(matcher === undefined ? {} : { PLUGINFINITY_MATCHER: matcher }),
-	...("binary" in entry && facts !== undefined
+	...(("binary" in entry || "module" in entry) && facts !== undefined
 		? { PLUGINFINITY_HOST: facts.host, PLUGINFINITY_PLUGIN: facts.plugin }
 		: {}),
 	// The libraries exit 0 whatever happens, so a hook may ask for exit 2 only where the build says it wakes the agent.
@@ -372,6 +401,11 @@ export const hookCommand = (
 	}
 	// The root stays in double quotes so the host's variable expands; a path
 	// with characters the shell would read ($, `, ", spaces) is single-quoted.
+	if ("module" in entry) {
+		const bundle = bundledPath(entry.module);
+		const at = SAFE_PATH.test(bundle) ? `"${root}/${bundle}"` : `"${root}"/${shellQuote(bundle)}`;
+		return ["sh", "-c", `'${MODULE_DISPATCH}'`, at, `"${root}"`].join(" ");
+	}
 	if (!("binary" in entry) && !("script" in entry)) {
 		throw new Error(
 			`a ${hookHandler(entry)} hook has no command; the build leaves it out of a target that runs commands only`,
@@ -398,8 +432,14 @@ export const hookExec = (
 	invoke: "bash" | "exec",
 	env: Readonly<Record<string, string>> = {},
 ): { readonly command: string; readonly args: ReadonlyArray<string> } => {
-	const args = [...(entry.args ?? [])];
 	const pairs = Object.entries(env).map(([key, value]) => `${key}=${value}`);
+	if ("module" in entry) {
+		const dispatch = ["sh", "-c", MODULE_DISPATCH, `${root}/${bundledPath(entry.module)}`, root];
+		return pairs.length > 0
+			? { command: "env", args: [...pairs, ...dispatch] }
+			: { command: "sh", args: dispatch.slice(1) };
+	}
+	const args = [...(entry.args ?? [])];
 	// A binary always goes through `sh`, which picks the file for the machine;
 	// `env` stops reading assignments at `sh`, so "=" in the path is harmless.
 	if ("binary" in entry) {
@@ -418,11 +458,14 @@ export const hookExec = (
 };
 
 /**
- * A hook entry that names a file the plugin ships: a `script` or a `binary`.
+ * A hook entry that names a file the plugin ships: a `script`, a `binary` or a `module`.
  *
  * @public
  */
-export type FileHookEntry = Extract<HookEntry, { readonly script: string } | { readonly binary: string }>;
+export type FileHookEntry = Extract<
+	HookEntry,
+	{ readonly script: string } | { readonly binary: string } | { readonly module: string }
+>;
 
 type HooksRenderer = (
 	events: ReadonlyArray<TargetHookEvent>,

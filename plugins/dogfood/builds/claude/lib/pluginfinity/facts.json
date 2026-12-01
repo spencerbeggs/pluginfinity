@@ -1,0 +1,37 @@
+{
+	"schema": 1,
+	"host": "claude",
+	"plugin": "pluginfinity-dogfood",
+	"tools": {
+		"names": {},
+		"plugin": "pluginfinity-dogfood",
+		"mcp": "mcp__plugin_{plugin}_{server}__{tool}",
+		"servers": [
+			"dogfood"
+		],
+		"unlisted": "keep"
+	},
+	"has": {
+		"skills": [
+			"env-probe",
+			"hook-eval"
+		],
+		"agents": [
+			"eval-subagent"
+		],
+		"monitors": [
+			"heartbeat",
+			"skill-watch"
+		],
+		"servers": [
+			"dogfood"
+		]
+	},
+	"env": {
+		"vars": {
+			"PFDOG_COLOR": "blue",
+			"PFDOG_SHAPE": "circle",
+			"PFDOG_LEVEL": "1"
+		}
+	}
+}

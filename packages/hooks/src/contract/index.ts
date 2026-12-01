@@ -1,10 +1,18 @@
+/**
+ * pluginfinity's hook contract, platform-free: each hook event's input and output
+ * schema, the built-in tool inputs, the host-neutral decisions and their wire
+ * encoding, the build facts, and the generators for the JSON Schema files and Zig types.
+ *
+ * @packageDocumentation
+ */
 import { Schema } from "effect";
-import { CLAUDE_HOOK_EVENTS } from "../hooks.js";
 import { HOOK_IO } from "./events.js";
+import { CLAUDE_HOOK_EVENTS } from "./hook-events.js";
 import { TOOL_INPUTS } from "./tool-inputs.js";
 
 export type { HookIo } from "./events.js";
 export { HOOK_IO } from "./events.js";
+export { CLAUDE_HOOK_EVENTS, ClaudeHookEvent } from "./hook-events.js";
 export { TOOL_INPUTS } from "./tool-inputs.js";
 export { hookEventsZig } from "./zig.js";
 
@@ -44,3 +52,10 @@ export const hookSchemaFiles = (): ReadonlyArray<HookSchemaFile> => [
 		content: render(schema),
 	})),
 ];
+export { matcherApplies } from "../runtime/input.js";
+export type { AllowedTag, Decision, DecisionTag, EventDecision, HookHost } from "./decisions.js";
+export { ALLOWED_DECISIONS, ANSWER_EVENTS, DECISION_TAGS, makeDecision, supports } from "./decisions.js";
+export type { ComponentKind } from "./facts.js";
+export { FACTS_SCHEMA_VERSION, Facts, decodeFacts, factsHas, factsToolName, factsToolPrefix } from "./facts.js";
+export type { Encoded, WireContext } from "./wire.js";
+export { closedResponse, encodeDecision } from "./wire.js";

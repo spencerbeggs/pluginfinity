@@ -14,6 +14,7 @@ pluginfinity is a CLI that builds one host-neutral agent-plugin source into ever
 - Carrier package → `okf/modules/pluginfinity.md` — Load when: working under `packages/pluginfinity/`, or `pnpm exec pluginfinity` fails in a plugin workspace.
 - CLI front end → `okf/modules/cli.md` — Load when: working under `packages/cli/`.
 - Engine → `okf/modules/engine.md` — Load when: working under `packages/engine/`.
+- Hook contract and hook builder → `okf/modules/hooks.md` — Load when: working under `packages/hooks/`, or changing a hook event's input or output shape.
 - Targets → `okf/modules/targets.md` — Load when: working under `packages/targets/`.
 - Core → `okf/modules/core.md` — Load when: working under `packages/core/`.
 - Zig hook library → `okf/modules/zig-hooks.md` — Load when: working under `zig/`, or on the root `build.zig` or `build.zig.zon`.
@@ -28,6 +29,7 @@ pluginfinity is a CLI that builds one host-neutral agent-plugin source into ever
 - Monitors → `okf/decisions/monitors-are-a-component.md` — Load when: writing or changing a monitor, `monitors` config, or the monitor library.
 - Logging (`error.log`, `debug.log`, `PLUGINFINITY_DEBUG`) → `okf/decisions/one-logging-standard.md` — Load when: a hook, server, monitor or script needs to log, or changing `log.sh`.
 - Hook entry env (event, fail policy, run-time matcher) → `okf/decisions/entry-facts-travel-as-env.md` — Load when: changing how a hook entry is rendered, `failClosed`, or a host that ignores a matcher.
+- Module hooks (`module` entries, `@pluginfinity/hooks`, bundling) → `okf/decisions/module-hooks.md` — Load when: changing how a `module` entry is bundled, checked or rendered, the hooks runtime, or which copy of `effect` a bundle gets.
 - Native hooks (`binary` entries, prebuilt per platform) → `okf/decisions/native-hook-binaries.md`, `okf/decisions/zig-hook-library.md` — Load when: changing how a `binary` hook entry is rendered or shipped, the dispatch line, `facts.json`, or why the library is Zig and lives in this repository.
 - What native hooks have not been proven on → `okf/limitations/native-hooks-unproven-edges.md`, `okf/measurements/native-hook-binaries-2026-11-25.md` — Load when: a native hook misbehaves on Windows, Intel macOS or in a live session, or quoting its size or start-up time.
 - Hooks fail open → `okf/decisions/hooks-fail-open.md` — Load when: deciding what a hook script does on an error or an unknown input.

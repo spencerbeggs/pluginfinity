@@ -230,6 +230,9 @@ catalogs:
     '@effected/plugin':
       specifier: ^0.7.1
       version: 0.7.1
+    '@effected/shell':
+      specifier: ^0.3.3
+      version: 0.3.3
     '@effected/toml':
       specifier: ^0.22.0
       version: 0.22.0
@@ -443,6 +446,10 @@ importers:
         version: 7.1.0-beta
 
   packages/core:
+    dependencies:
+      '@pluginfinity/hooks':
+        specifier: workspace:*
+        version: link:../hooks
     devDependencies:
       '@effect/vitest':
         specifier: catalog:effected
@@ -486,12 +493,18 @@ importers:
       '@pluginfinity/core':
         specifier: workspace:*
         version: link:../core
+      '@pluginfinity/hooks':
+        specifier: workspace:*
+        version: link:../hooks
       '@pluginfinity/targets':
         specifier: workspace:*
         version: link:../targets
       jiti:
         specifier: ^2.6.1
         version: 2.7.0
+      rolldown:
+        specifier: ^1.3.4
+        version: 1.3.4
     devDependencies:
       '@effect/platform-node':
         specifier: catalog:effected
@@ -502,6 +515,24 @@ importers:
       '@effected/memfs':
         specifier: catalog:effected
         version: 0.30.1(effect@4.1.7)
+      '@types/node':
+        specifier: catalog:effected
+        version: 26.6.11
+      effect:
+        specifier: catalog:effected
+        version: 4.1.7
+      typescript:
+        specifier: catalog:effected
+        version: 7.1.0-beta
+
+  packages/hooks:
+    devDependencies:
+      '@effect/platform-node':
+        specifier: catalog:effected
+        version: 4.1.7(effect@4.1.7)(redis@6.4.0)
+      '@effect/vitest':
+        specifier: catalog:effected
+        version: 4.1.7(effect@4.1.7)(vitest@5.1.2)
       '@types/node':
         specifier: catalog:effected
         version: 26.6.11
@@ -562,6 +593,9 @@ importers:
       '@pluginfinity/engine':
         specifier: workspace:*
         version: link:../engine
+      '@pluginfinity/hooks':
+        specifier: workspace:*
+        version: link:../hooks
       '@pluginfinity/targets':
         specifier: workspace:*
         version: link:../targets
@@ -612,9 +646,27 @@ importers:
 
   plugins/dogfood:
     devDependencies:
+      '@effect/platform-node':
+        specifier: catalog:effected
+        version: 4.1.7(effect@4.1.7)(redis@6.4.0)
+      '@effect/vitest':
+        specifier: catalog:effected
+        version: 4.1.7(effect@4.1.7)(vitest@5.1.2)
+      '@effected/shell':
+        specifier: catalog:effected
+        version: 0.3.3(effect@4.1.7)
+      '@pluginfinity/hooks':
+        specifier: workspace:*
+        version: link:../../packages/hooks
+      effect:
+        specifier: catalog:effected
+        version: 4.1.7
       pluginfinity:
         specifier: workspace:*
         version: link:../../packages/pluginfinity
+      rolldown:
+        specifier: ^1.3.4
+        version: 1.3.4
 
   plugins/pluginfinity:
     devDependencies:
@@ -1092,6 +1144,12 @@ packages:
 
   '@effected/semver@0.24.0':
     resolution: {integrity: sha512-ASdcODr70fWjvRLfa4EkSIwnjrTCj8xz3iq3eDKBOrAAEOCMjSTjBD6akbnVZIO3n3tToFZKMyHgCwI1cUsIKQ==}
+    engines: {node: '>=24.11.0'}
+    peerDependencies:
+      effect: 4.1.7
+
+  '@effected/shell@0.3.3':
+    resolution: {integrity: sha512-sj1HbAkuSukWagiDWhohNDm+MFN1sMjICkwrqLNsL5Z/wFyiGFPYrEhLLwX8x4o2rvqDGUr5yMAqkxKhMxdRWA==}
     engines: {node: '>=24.11.0'}
     peerDependencies:
       effect: 4.1.7
@@ -3836,6 +3894,10 @@ snapshots:
       effect: 4.1.7
 
   '@effected/semver@0.24.0(effect@4.1.7)':
+    dependencies:
+      effect: 4.1.7
+
+  '@effected/shell@0.3.3(effect@4.1.7)':
     dependencies:
       effect: 4.1.7
 

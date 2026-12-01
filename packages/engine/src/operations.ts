@@ -15,7 +15,7 @@ import { isJunk } from "./component.js";
 import type { EmitPlan, EmittedFile } from "./emit.js";
 import { applyEmit, planEmit } from "./emit.js";
 import { envNotes, envRunnerEntry, envWaitNotes, withEnvRunner } from "./env.js";
-import type { ConfigError } from "./errors.js";
+import type { ConfigError, ModuleHookInvalid } from "./errors.js";
 import {
 	BuildStale,
 	ComponentInvalid,
@@ -36,6 +36,7 @@ import type { TargetHookEvent } from "./hooks.js";
 import {
 	hookBinaries,
 	hookCommandFiles,
+	hookModules,
 	hookProblems,
 	hookScripts,
 	isRegexMatcher,
@@ -49,6 +50,8 @@ import { LIB_VERSION } from "./lib-version.generated.js";
 import { brokenLinks } from "./links.js";
 import type { LoadedConfig } from "./loader.js";
 import { pluginName, renderManifest, serializeManifest } from "./manifest.js";
+import type { ModuleBundle } from "./module-hooks.js";
+import { bundleModuleHook, checkModuleEntry } from "./module-hooks.js";
 import { renderMonitors, targetMonitors } from "./monitors.js";
 import type { BuildNote } from "./notes.js";
 import { CONFIG_NOTE_PATH, sortNotes } from "./notes.js";
@@ -159,6 +162,7 @@ export type PlanError =
 	| ConfigInvalid
 	| HookEventUnsupported
 	| HookScriptInvalid
+	| ModuleHookInvalid
 	| ShippedFileInvalid
 	| PathConflict
 	| ComponentsInvalid
@@ -464,7 +468,11 @@ const tokenContext = (
  */
 const planPlugin = (
 	prepared: PreparedPlugin,
-): Effect.Effect<ReadonlyArray<PlannedTarget>, PlanError, FileSystem.FileSystem | Path.Path> =>
+): Effect.Effect<
+	ReadonlyArray<PlannedTarget>,
+	PlanError,
+	FileSystem.FileSystem | Path.Path | ChildProcessSpawner.ChildProcessSpawner
+> =>
 	Effect.gen(function* () {
 		const fs = yield* FileSystem.FileSystem;
 		const path = yield* Path.Path;
@@ -527,6 +535,27 @@ const planPlugin = (
 			for (const script of hookScripts(events)) yield* checkScript(config, script, invoke);
 			for (const file of hookCommandFiles(events)) yield* checkScript(config, file, "bash");
 		}
+		// A module entry is bundled once per build, whichever targets run it, and
+		// checked against every entry that names it.
+		const bundles = new Map<string, ModuleBundle>();
+		for (const { events } of hooks) {
+			for (const { event, entries } of events) {
+				for (const entry of entries) {
+					if (!("module" in entry)) continue;
+					let bundle = bundles.get(entry.module);
+					if (bundle === undefined) {
+						bundle = yield* bundleModuleHook(config, entry.module);
+						bundles.set(entry.module, bundle);
+					}
+					yield* checkModuleEntry(config, event, entry, bundle);
+				}
+			}
+		}
+		// A module's TypeScript sources are bundled, never shipped.
+		const hasModules = config.targets.some(
+			(id) => hookModules(targetHooks(targetOf(id), id, config.config).events).length > 0,
+		);
+		const isModuleSource = (file: string) => hasModules && /\.(?:[cm]?ts|tsx)$/.test(file);
 		const { skills, failures: skillFailures } = yield* readSkills(config.root, KNOWN_TARGET_IDS);
 		const { agents, failures: agentFailures } = yield* readAgents(config.root, KNOWN_TARGET_IDS);
 		// The files each target's monitors run, rendered once. Like hook scripts, over every enabled
@@ -666,7 +695,9 @@ const planPlugin = (
 			const shipped = [
 				...new Set([
 					...hooksDir.filter(
-						(file) => own.has(file) || monitorOwn.has(file) || !(everyScript.has(file) || everyMonitorFile.has(file)),
+						(file) =>
+							!isModuleSource(file) &&
+							(own.has(file) || monitorOwn.has(file) || !(everyScript.has(file) || everyMonitorFile.has(file))),
 					),
 					...[...own, ...monitorOwn].filter((script) => !script.startsWith("hooks/")),
 					...(env?.setup === undefined ? [] : [env.setup]),
@@ -715,7 +746,12 @@ const planPlugin = (
 				);
 			}
 			// A native hook cannot source the generated shell files, so it gets the same facts as JSON.
-			if (hookBinaries(events).length > 0) {
+			for (const module of hookModules(events)) {
+				const bundle = bundles.get(module);
+				if (bundle === undefined) continue;
+				generated.push({ path: bundle.path, content: bundle.code });
+			}
+			if (hookBinaries(events).length > 0 || hookModules(events).length > 0) {
 				generated.push({
 					path: `${LIB_DIR}/facts.json`,
 					content: renderFacts(
@@ -883,7 +919,11 @@ const requireClean = (config: string, planned: ReadonlyArray<PlannedTarget>): Ef
  */
 export const build = (
 	input: BuildInput,
-): Effect.Effect<ReadonlyArray<TargetBuild>, ConfigError | PlanError | BuildStale, FileSystem.FileSystem | Path.Path> =>
+): Effect.Effect<
+	ReadonlyArray<TargetBuild>,
+	ConfigError | PlanError | BuildStale,
+	FileSystem.FileSystem | Path.Path | ChildProcessSpawner.ChildProcessSpawner
+> =>
 	Effect.gen(function* () {
 		const builds: Array<TargetBuild> = [];
 		for (const prepared of yield* preparePlugins(input)) {

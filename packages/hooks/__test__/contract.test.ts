@@ -307,7 +307,7 @@ describe("the dogfood fixtures", () => {
 describe("the generated Zig event types", () => {
 	const ZIG_EVENTS = fileURLToPath(new URL("../../../zig/src/events.zig", import.meta.url));
 
-	it("match the schemas; regenerate with `pnpm --filter @pluginfinity/core run hook-io:zig`", () => {
+	it("match the schemas; regenerate with `pnpm --filter @pluginfinity/hooks run hook-io:zig`", () => {
 		assert.strictEqual(readFileSync(ZIG_EVENTS, "utf8"), hookEventsZig());
 	});
 

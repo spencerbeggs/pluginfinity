@@ -1,5 +1,4 @@
 import { Schema } from "effect";
-import type { ClaudeHookEvent } from "../hooks.js";
 import {
 	PermissionUpdate,
 	additionalContext,
@@ -20,6 +19,7 @@ import {
 	toolName,
 	toolUseId,
 } from "./build.js";
+import type { ClaudeHookEvent } from "./hook-events.js";
 
 // Claude Code's hook events, each as the JSON it sends a hook and the JSON it
 // reads back. Written from https://code.claude.com/docs/en/hooks.md as read on
@@ -124,7 +124,7 @@ export interface HookIo {
  *
  * @public
  */
-export const HOOK_IO: Readonly<Record<ClaudeHookEvent, HookIo>> = {
+export const HOOK_IO = {
 	SessionStart: {
 		input: input(
 			"SessionStart",
@@ -892,4 +892,4 @@ export const HOOK_IO: Readonly<Record<ClaudeHookEvent, HookIo>> = {
 			discards: ["continue", "systemMessage"],
 		}),
 	},
-};
+} as const satisfies Readonly<Record<ClaudeHookEvent, HookIo>>;

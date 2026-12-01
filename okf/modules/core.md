@@ -19,9 +19,6 @@ sources:
   - id: hooks
     resource: ../../packages/core/src/hooks.ts
     title: Hooks, HookEntry and CLAUDE_HOOK_EVENTS
-  - id: hook-io
-    resource: ../../packages/core/src/hook-io/index.ts
-    title: HOOK_IO, TOOL_INPUTS, hookSchemaFiles and hookEventsZig
   - id: mcp
     resource: ../../packages/core/src/mcp.ts
     title: McpServers and ServerEnv
@@ -39,10 +36,10 @@ sources:
     title: The Target class and its entries
 generated:
   by: okfit/claude-code
-  at: 2026-11-29T20:15:16Z
+  at: 2026-12-01T19:23:49Z
 x-okfit-integrity:
   generated:
-    body: 2d05d17a9b8e90c1
+    body: 9cef091696894991
 ---
 
 # @pluginfinity/core
@@ -57,8 +54,8 @@ The plugin-wide half of the [config](../interfaces/config.md):[^config]
 
 - `PluginName`, the kebab-case name every host accepts. The CLI checks `--name` and `plugin add <name>` against it too.
 - `BaseConfigFields` and `BASE_CONFIG_KEYS`, the config fields that are not target keys, which are `name`, `description`, `author`, `homepage`, `repository`, `license`, `keywords`, `scripts`, `hooks`, `mcpServers`, `lspServers`, `monitors` and `files`. Base keys and target ids share one key space in the config, so a base key must never equal a target id.
-- `Hooks`, `HookEntry`, `makeHooks` and `CLAUDE_HOOK_EVENTS`: hooks keyed by Claude Code's 34 event names, where an entry may set `failClosed`. An entry is one of seven handler kinds, `script`, `command`, `binary`, `http`, `mcpTool`, `prompt` and `agent`; `HOOK_HANDLERS`, `hookHandler` and `HOOK_ENTRY_FIELDS` name the kinds and the optional fields a target may lack.[^hooks]
-- `HOOK_IO` and `TOOL_INPUTS`: the input and output shape of each of the 34 hook events and the input of 12 tools, as Effect schemas, because neither host publishes them. `hookSchemaFiles` renders them as JSON Schema files, which the [companion plugin](pluginfinity-plugin.md) ships in its `hooks` skill, and `hookEventsZig` renders them as the Zig types in `zig/src/events.zig` of the [Zig hook library](zig-hooks.md) (`pnpm --filter @pluginfinity/core hook-io:zig`).[^hook-io]
+- `Hooks`, `HookEntry`, `makeHooks`, and `CLAUDE_HOOK_EVENTS` re-exported from [`@pluginfinity/hooks`](hooks.md): hooks keyed by Claude Code's 34 event names, where an entry may set `failClosed`. An entry is one of seven handler kinds, `script`, `command`, `binary`, `http`, `mcpTool`, `prompt` and `agent`; `HOOK_HANDLERS`, `hookHandler` and `HOOK_ENTRY_FIELDS` name the kinds and the optional fields a target may lack.[^hooks]
+- The hook contract (`HOOK_IO`, `TOOL_INPUTS`, `hookSchemaFiles`, `hookEventsZig` and the event list) lives in [`@pluginfinity/hooks`](hooks.md), which core depends on.
 - `Monitors`, `MonitorEntry`, `MonitorName` and `MonitorWhen`: background monitors keyed by kebab-case name, each a `script` or a `command` with a `description` and an optional `when` (`"always"` or `on-skill-invoke:<skill>` with a bare skill name) ([decision](../decisions/monitors-are-a-component.md)).[^monitors]
 - `KebabName`, the one kebab-case schema `PluginName` and `MonitorName` share, and `PluginRelativePath`, the plugin-relative script path hooks and monitors use.
 - `ShippedPath`, the canonical plugin-relative path a `files` entry must be: no empty, `.` or `..` segment, not the plugin root, and not under `builds/` or `node_modules/`.
@@ -83,7 +80,6 @@ The decoded skill and agent models, which hold a body and support files, land wi
 [^package-manifest]: `../../packages/core/package.json`
 [^config]: `../../packages/core/src/config.ts`
 [^hooks]: `../../packages/core/src/hooks.ts`
-[^hook-io]: `../../packages/core/src/hook-io/index.ts`
 [^mcp]: `../../packages/core/src/mcp.ts`
 [^monitors]: `../../packages/core/src/monitors.ts`
 [^lsp]: `../../packages/core/src/lsp.ts`

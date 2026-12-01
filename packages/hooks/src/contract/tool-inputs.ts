@@ -25,7 +25,7 @@ const filePath = (verb: string) =>
  *
  * @public
  */
-export const TOOL_INPUTS: Readonly<Record<string, Schema.Codec<unknown, unknown>>> = {
+export const TOOL_INPUTS = {
 	Bash: shell("Bash", "shell commands"),
 	PowerShell: shell("PowerShell", "PowerShell commands; match Bash|PowerShell in a hook that inspects shell commands"),
 	Write: tool("Write", "Arguments of the Write tool, which creates or overwrites a file.", {
@@ -107,4 +107,4 @@ export const TOOL_INPUTS: Readonly<Record<string, Schema.Codec<unknown, unknown>
 			allowedPrompts: opt(Schema.Array(Schema.Unknown).annotate({ description: "Deprecated: accepted and ignored." })),
 		},
 	),
-};
+} as const satisfies Readonly<Record<string, Schema.Codec<unknown, unknown>>>;

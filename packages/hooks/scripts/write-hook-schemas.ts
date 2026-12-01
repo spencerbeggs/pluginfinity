@@ -1,10 +1,10 @@
-// Write the hook event JSON Schemas (src/hook-io) into a directory, replacing
+// Write the hook event JSON Schemas (src/contract) into a directory, replacing
 // what is there: `tsx scripts/write-hook-schemas.ts <dir>`. The companion
 // plugin runs it before its build, and a test fails when the files and the
 // schemas disagree.
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { hookSchemaFiles } from "../src/hook-io/index.js";
+import { hookSchemaFiles } from "../src/contract/index.js";
 
 const target = process.argv[2];
 if (target === undefined) {

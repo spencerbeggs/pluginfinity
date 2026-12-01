@@ -1,6 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
+import { FACTS_SCHEMA_VERSION, decodeFacts } from "@pluginfinity/hooks/contract";
 import { CLAUDE, COPILOT } from "@pluginfinity/targets";
-import { renderToolMap } from "../src/tool-map.js";
+import { renderFacts, renderToolMap } from "../src/tool-map.js";
 
 const NONE = { skills: [], agents: [], monitors: [] };
 
@@ -40,5 +41,15 @@ describe("renderToolMap", () => {
 	});
 	it("Claude's map keeps unlisted names", () => {
 		assert.include(renderToolMap(CLAUDE, "silk", [], NONE), "_PF_TOOLS_UNLISTED=keep");
+	});
+});
+
+describe("renderFacts", () => {
+	it("stamps the facts schema version the hooks package reads", () => {
+		const facts = JSON.parse(
+			renderFacts(COPILOT, "copilot", { host: "p", claude: "p" }, [], { skills: [], agents: [], monitors: [] }),
+		) as { schema?: number };
+		assert.strictEqual(facts.schema, FACTS_SCHEMA_VERSION);
+		assert.isDefined(decodeFacts(JSON.stringify(facts)));
 	});
 });

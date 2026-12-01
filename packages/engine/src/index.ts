@@ -56,6 +56,8 @@ export {
 	HookScriptInvalid,
 	HookScriptProblem,
 	HostRejected,
+	ModuleHookInvalid,
+	ModuleHookProblem,
 	NotImplemented,
 	PackageVersionMissing,
 	PathConflict,
@@ -80,6 +82,8 @@ export type {
 export {
 	BINARY_DISPATCH,
 	IF_EVENTS,
+	MODULE_DISPATCH,
+	bundledPath,
 	commandFiles,
 	entryEnv,
 	eventHandlers,
@@ -87,6 +91,7 @@ export {
 	hookCommand,
 	hookCommandFiles,
 	hookExec,
+	hookModules,
 	hookProblems,
 	hookScripts,
 	isRegexMatcher,
@@ -112,6 +117,8 @@ export {
 } from "./logs.js";
 export type { Manifest } from "./manifest.js";
 export { renderManifest, serializeManifest } from "./manifest.js";
+export type { ModuleBundle } from "./module-hooks.js";
+export { MODULE_MAX_BYTES, bundleModuleHook, checkModuleEntry } from "./module-hooks.js";
 export type { MonitorContext, MonitorMap, RenderedMonitors } from "./monitors.js";
 export { renderMonitors, targetMonitors } from "./monitors.js";
 export type { BuildNote, BuildNoteKind } from "./notes.js";

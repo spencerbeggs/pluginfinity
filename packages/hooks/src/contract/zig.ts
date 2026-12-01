@@ -1,6 +1,6 @@
 import { Schema } from "effect";
-import { CLAUDE_HOOK_EVENTS } from "../hooks.js";
 import { HOOK_IO } from "./events.js";
+import { CLAUDE_HOOK_EVENTS } from "./hook-events.js";
 import { TOOL_INPUTS } from "./tool-inputs.js";
 
 // The hook event inputs as Zig types, for the native hook library: one struct
@@ -82,7 +82,7 @@ const declaration = (name: string, schema: Schema.Top, indent: string, event: bo
 export const hookEventsZig = (): string =>
 	[
 		"//! Generated from the hook event schemas in @pluginfinity/core. Do not edit:",
-		"//! run `pnpm --filter @pluginfinity/core run hook-io:zig`.",
+		"//! run `pnpm --filter @pluginfinity/hooks run hook-io:zig`.",
 		"//!",
 		"//! One struct per Claude Code hook event, as `Hook.as` reads it. The fields every",
 		"//! event may carry are optional, since a host other than Claude Code sends fewer;",

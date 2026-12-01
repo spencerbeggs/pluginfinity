@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import type { ClaudeHookEvent } from "../hooks.js";
+import type { ClaudeHookEvent } from "./hook-events.js";
 
 // The small vocabulary every event shape is written in. Each helper attaches
 // the description that ends up in the generated JSON Schema, so a field cannot

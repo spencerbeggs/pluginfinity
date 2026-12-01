@@ -1,61 +1,7 @@
+import { CLAUDE_HOOK_EVENTS, ClaudeHookEvent } from "@pluginfinity/hooks/contract";
 import { Schema } from "effect";
 
-/**
- * Every Claude Code hook event, the vocabulary a plugin's `hooks` config is
- * written in. Each target maps these to its own names.
- *
- * @public
- */
-export const CLAUDE_HOOK_EVENTS = [
-	"SessionStart",
-	"Setup",
-	"UserPromptSubmit",
-	"UserPromptExpansion",
-	"PreSkillShellCommand",
-	"PreToolUse",
-	"PermissionRequest",
-	"PermissionDenied",
-	"PostToolUse",
-	"PostToolUseFailure",
-	"PostToolBatch",
-	"Notification",
-	"MessageDisplay",
-	"SubagentStart",
-	"SubagentStop",
-	"TaskCreated",
-	"TaskCompleted",
-	"Stop",
-	"StopFailure",
-	"TeammateIdle",
-	"InstructionsLoaded",
-	"ConfigChange",
-	"CwdChanged",
-	"DirectoryAdded",
-	"FileChanged",
-	"WorktreeCreate",
-	"WorktreeRemove",
-	"PreCompact",
-	"PostCompact",
-	"PreModelSwitch",
-	"PostModelSwitch",
-	"Elicitation",
-	"ElicitationResult",
-	"SessionEnd",
-] as const;
-
-/**
- * A Claude Code hook event name.
- *
- * @public
- */
-export const ClaudeHookEvent = Schema.Literals(CLAUDE_HOOK_EVENTS);
-
-/**
- * The decoded `ClaudeHookEvent`.
- *
- * @public
- */
-export type ClaudeHookEvent = typeof ClaudeHookEvent.Type;
+export { CLAUDE_HOOK_EVENTS, ClaudeHookEvent };
 
 /**
  * What a target that lacks a hook's event does with it: fail the build, or
@@ -157,6 +103,21 @@ export const BinaryHook = Schema.Struct({
 });
 
 /**
+ * A hook written as a TypeScript module with `@pluginfinity/hooks`. The build
+ * bundles `module` and its imports into one JavaScript file beside it (the
+ * same path ending in `.mjs`) and writes each host a command that runs it with
+ * `node`. `maxBytes` caps the bundle's size, which fails the build when exceeded.
+ *
+ * @public
+ */
+export const ModuleHook = Schema.Struct({
+	module: PluginRelativePath,
+	maxBytes: Schema.optionalKey(PositiveInt),
+	...programHookFields,
+	...sharedHookFields,
+});
+
+/**
  * A hook that sends the event's JSON to a URL as an HTTP POST and reads the
  * response body as the hook's answer.
  *
@@ -215,7 +176,7 @@ export const AgentHook = Schema.Struct({
 });
 
 /**
- * One hook: exactly one of `script`, `command`, `binary`, `http`, `mcpTool`,
+ * One hook: exactly one of `script`, `command`, `binary`, `module`, `http`, `mcpTool`,
  * `prompt` or `agent`. Decode strictly, or a mixed entry decodes as whichever
  * member matches first.
  *
@@ -225,6 +186,7 @@ export const HookEntry = Schema.Union([
 	ScriptHook,
 	CommandHook,
 	BinaryHook,
+	ModuleHook,
 	HttpHook,
 	McpToolHook,
 	PromptHook,
@@ -233,7 +195,7 @@ export const HookEntry = Schema.Union([
 
 /**
  * The kinds of hook handler a host can run, in Claude Code's names. A
- * `script`, a `command` and a `binary` are all `command` handlers.
+ * `script`, a `command`, a `binary` and a `module` are all `command` handlers.
  *
  * @public
  */

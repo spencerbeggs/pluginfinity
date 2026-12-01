@@ -89,8 +89,8 @@ load "$BATS_TEST_DIRNAME/../node_modules/pluginfinity/bats/pluginfinity.bash"
 	assert_hook_json .permissionDecision allow
 }
 
-@test "the PreToolUse entry is failClosed in both generated hook files" {
-	jq -e '.hooks.PreToolUse[] | select(.matcher == "Bash") | .hooks[0] | .args | index("PLUGINFINITY_FAIL_CLOSED=1")' "$BATS_TEST_DIRNAME/../builds/claude/hooks/hooks.json"
+@test "the PreToolUse script entry is failClosed in both generated hook files" {
+	jq -e '[.hooks.PreToolUse[] | select(.matcher == "Bash") | .hooks[] | select(.args | any(endswith("hooks/pre-tool-use.sh")))] | .[0].args | index("PLUGINFINITY_FAIL_CLOSED=1")' "$BATS_TEST_DIRNAME/../builds/claude/hooks/hooks.json"
 	grep -q "PLUGINFINITY_FAIL_CLOSED" "$BATS_TEST_DIRNAME/../builds/copilot/com.github.copilot/hooks/hooks.json"
 }
 
@@ -153,4 +153,13 @@ load "$BATS_TEST_DIRNAME/../node_modules/pluginfinity/bats/pluginfinity.bash"
 	assert_hook_json .hookSpecificOutput.additionalContext "pluginfinity-dogfood: the Read tool is called Read on claude"
 	run_hook copilot hooks/post-read.sh "$fx"
 	assert_hook_json .additionalContext "pluginfinity-dogfood: the Read tool is called view on copilot"
+}
+
+@test "the module hook's bundle runs from the built plugin and denies a write into share/" {
+	local root="$BATS_TEST_DIRNAME/../builds/claude"
+	run bash -c 'printf "%s" "$1" | PLUGINFINITY_HOST=claude PLUGINFINITY_EVENT=PreToolUse XDG_STATE_HOME="$2" sh -c "$(jq -r "[.hooks.PreToolUse[] | .hooks[] | select(.args | any(endswith(\"guard.mjs\")))][0].args | .[index(\"-c\") + 1]" "$3/hooks/hooks.json")" "$3/hooks/pre-tool-use/guard.mjs" "$3"' _ \
+		'{"session_id":"s","cwd":"/tmp","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"echo x > share/a"},"tool_use_id":"u"}' \
+		"$BATS_TEST_TMPDIR/state" "$root"
+	[ "$status" -eq 0 ]
+	[ "$(printf '%s' "$output" | jq -r .hookSpecificOutput.permissionDecision)" = deny ]
 }
