@@ -21,7 +21,7 @@ export const MODULE_MAX_BYTES = 768 * 1024;
 const DESCRIBE_FLAG = "--pluginfinity-describe";
 
 /**
- * A bundled module hook: the code, its source map, and what the bundle says
+ * A bundled module hook: the code, and what the bundle says
  * about itself when run with `--pluginfinity-describe`.
  *
  * @public
@@ -30,7 +30,6 @@ export interface ModuleBundle {
 	/** The bundle's plugin-relative path. */
 	readonly path: string;
 	readonly code: string;
-	readonly map: string;
 	readonly event: string;
 	readonly tools: ReadonlyArray<string> | undefined;
 }
@@ -121,9 +120,7 @@ export const bundleModuleHook = (
 							dir: path.dirname(path.join(config.root, output)),
 							entryFileNames: path.basename(output),
 							minify: true,
-							sourcemap: true,
-							// The map names the sources; their text stays out of the plugin.
-							sourcemapExcludeSources: true,
+							sourcemap: false,
 							codeSplitting: false,
 						});
 						return generated.output[0];
@@ -163,7 +160,6 @@ export const bundleModuleHook = (
 			return {
 				path: output,
 				code: chunk.code,
-				map: chunk.map?.toString() ?? "",
 				event: description.event,
 				tools: description.tools,
 			} satisfies ModuleBundle;

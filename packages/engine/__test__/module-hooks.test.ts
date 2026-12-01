@@ -32,7 +32,8 @@ describe("build with module hooks", () => {
 				});
 				const builds = yield* build({ selection: nearest(root), targets: [], check: false });
 				for (const entry of builds) {
-					assert.includeMembers([...entry.plan.added], ["hooks/guard.mjs", "hooks/guard.mjs.map"]);
+					assert.include(entry.plan.added, "hooks/guard.mjs");
+					assert.notInclude(entry.plan.added, "hooks/guard.mjs.map");
 					assert.notInclude(entry.plan.added, "hooks/guard.ts");
 				}
 				const away = mkdtempSync(join(tmpdir(), "pf-bundle-"));

@@ -749,10 +749,7 @@ const planPlugin = (
 			for (const module of hookModules(events)) {
 				const bundle = bundles.get(module);
 				if (bundle === undefined) continue;
-				generated.push(
-					{ path: bundle.path, content: bundle.code },
-					{ path: `${bundle.path}.map`, content: bundle.map },
-				);
+				generated.push({ path: bundle.path, content: bundle.code });
 			}
 			if (hookBinaries(events).length > 0 || hookModules(events).length > 0) {
 				generated.push({

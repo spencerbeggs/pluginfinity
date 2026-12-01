@@ -33,10 +33,10 @@ sources:
     title: The three-way hook library parity suite
 generated:
   by: okfit/claude-code
-  at: 2026-12-01T20:08:15Z
+  at: 2026-12-01T20:15:52Z
 x-okfit-integrity:
   generated:
-    body: 3cb4b6d67c48bcff
+    body: 6be33cafdbad7032
 ---
 
 # A module hook is TypeScript the CLI bundles, written with a published @pluginfinity/hooks that owns the hook contract
@@ -47,7 +47,7 @@ Some hooks need a library, not shell text: a `PreToolUse` guard that must tell w
 
 ## Decision
 
-- **A `module` entry** names a plugin-relative TypeScript file, with the program fields and an optional `maxBytes`.[^core-hooks] The build bundles it and its imports with rolldown (tsdown's bundler) into one minified ESM file at the same path ending in `.mjs`, target `node26`, with a source map that names its sources but leaves their text out. Each module is bundled once per build and shipped to every target that runs it; no TypeScript under `hooks/` ships.[^module-hooks]
+- **A `module` entry** names a plugin-relative TypeScript file, with the program fields and an optional `maxBytes`.[^core-hooks] The build bundles it and its imports with rolldown (tsdown's bundler) into one minified ESM file at the same path ending in `.mjs`, target `node26`, with no source map. Each module is bundled once per build and shipped to every target that runs it; no TypeScript under `hooks/` ships.[^module-hooks]
 - **The bundle is checked by running it**: `node <bundle> --pluginfinity-describe` must print its event and tools. The build fails with `ModuleHookInvalid` when the module is missing, does not bundle, does not load, has the wrong event, names a tool the entry's matcher never matches, or is over `maxBytes` (default 768 KiB, twice the measured 288 KB dogfood guard). It does not type-check.[^module-hooks]
 - **The author's copy is bundled** (owner's ruling). `@pluginfinity/hooks`, `effect` and `@effect/platform-node` come from the plugin's own install, found by walking `node_modules` and never through `NODE_PATH`, so the handler and the runtime share one Effect. The CLI writes the files the runtime reads, so `@pluginfinity/hooks` joins the changesets `fixed` group, `facts.json` carries a `schema` number, and the build refuses another release.[^owner][^module-hooks]
 - **Each host gets a `node` dispatch** in the same form as the binary one: `MODULE_DISPATCH` checks only that `node` is on `PATH` and otherwise exits 0, or 1 under `failClosed`. There is no Node version check (owner's ruling).[^engine-hooks]
