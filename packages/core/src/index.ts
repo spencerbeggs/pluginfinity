@@ -42,6 +42,7 @@ export {
 	Hooks,
 	HttpHook,
 	McpToolHook,
+	ModuleHook,
 	PluginRelativePath,
 	PromptHook,
 	ScriptHook,

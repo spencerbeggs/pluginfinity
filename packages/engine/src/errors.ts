@@ -404,6 +404,66 @@ export class HookScriptInvalid extends Schema.TaggedError<HookScriptInvalid>()("
 }
 
 /**
+ * What is wrong with a `module` hook.
+ *
+ * @public
+ */
+export const ModuleHookProblem = Schema.Literals([
+	"missing",
+	"no-hooks-package",
+	"version-mismatch",
+	"bundle-failed",
+	"load-failed",
+	"wrong-event",
+	"tool-not-matched",
+	"too-large",
+]);
+
+/**
+ * A hook `module` cannot be bundled or shipped as configured.
+ *
+ * @public
+ */
+export class ModuleHookInvalid extends Schema.TaggedError<ModuleHookInvalid>()("ModuleHookInvalid", {
+	/** The config. */
+	path: Schema.String,
+	/** The module, relative to the plugin root. */
+	module: Schema.String,
+	problem: ModuleHookProblem,
+	/** What the build found: the bundler's or the module's own message, the versions, the sizes. */
+	detail: Schema.String,
+}) {
+	override get message(): string {
+		const subject = `hook module ${this.module} named in ${this.path}`;
+		const said: Record<typeof this.problem, string> = {
+			missing: `${subject} does not exist`,
+			"no-hooks-package": `${subject} cannot be bundled: @pluginfinity/hooks is not installed in the plugin's workspace`,
+			"version-mismatch": `${subject} would bundle @pluginfinity/hooks ${this.detail}`,
+			"bundle-failed": `${subject} did not bundle: ${this.detail}`,
+			"load-failed": `${subject} did not load: ${this.detail}`,
+			"wrong-event": `${subject} is ${this.detail}`,
+			"tool-not-matched": `${subject} is typed for ${this.detail}`,
+			"too-large": `${subject} bundles to ${this.detail}`,
+		};
+		return said[this.problem];
+	}
+
+	get remediation(): Remediation {
+		const hints: Record<typeof this.problem, string> = {
+			missing: `Create ${this.module} under the plugin root, or fix the path in ${this.path}.`,
+			"no-hooks-package": "Add @pluginfinity/hooks, effect and @effect/platform-node to the plugin's devDependencies.",
+			"version-mismatch": "Install the @pluginfinity/hooks release that matches the pluginfinity CLI.",
+			"bundle-failed": `Fix the import the bundler names in ${this.module}.`,
+			"load-failed": `Make ${this.module} load without throwing, with a Hook.<Event>.make(...) value as its default export.`,
+			"wrong-event": `Build the module with the entry's event, or move the entry in ${this.path}.`,
+			"tool-not-matched": `Make the entry's matcher in ${this.path} match every tool the module names, or narrow its tool option.`,
+			"too-large": `Trim the module's imports, or raise the entry's maxBytes in ${this.path}.`,
+		};
+		return { hint: hints[this.problem] };
+	}
+}
+
+/**
  * What is wrong with a file a server or the `files` key ships.
  *
  * @public
@@ -581,6 +641,7 @@ export type BuildError =
 	| ChangesUnknown
 	| HookEventUnsupported
 	| HookScriptInvalid
+	| ModuleHookInvalid
 	| ShippedFileInvalid
 	| PathConflict
 	| ComponentsInvalid;
@@ -592,6 +653,7 @@ const BUILD_ERROR_TAGS: ReadonlyArray<string> = [
 	"ChangesUnknown",
 	"HookEventUnsupported",
 	"HookScriptInvalid",
+	"ModuleHookInvalid",
 	"ShippedFileInvalid",
 	"PathConflict",
 	"ComponentsInvalid",

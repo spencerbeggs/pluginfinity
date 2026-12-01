@@ -38,10 +38,10 @@ sources:
     title: The usage-error and NotImplemented exit-code cases
 generated:
   by: okfit/claude-code
-  at: 2026-12-01T04:57:03Z
+  at: 2026-12-01T19:52:51Z
 x-okfit-integrity:
   generated:
-    body: 3b5dd60c2248fb0e
+    body: 8fb862de9ef19d89
 ---
 
 # The pluginfinity command line
@@ -73,7 +73,7 @@ The root command shares `--human`, `--agent` and `--ci` with every subcommand an
 ## Exit codes
 
 - **0**: success. `lint` exits 0 whatever it finds; with `--max <n>` and more than `n` findings it exits 1. `doctor` exits 0 even when a check fails, unless `--strict` is given. `logs` exits 0 when there is nothing to show, including a state directory that does not exist or a plugin that has not logged: a query that matches nothing succeeds, and a missing log means nothing was logged.
-- **1**: a finding. Every config failure (`ConfigNotFound`, `ConfigAmbiguous`, `ConfigLoadFailed`, `ConfigInvalid`, `UnknownTarget`, `TargetNotEnabled`) is reported as a finding and exits 1.[^render-config-error] So is every build failure (`PackageVersionMissing`, `HookEventUnsupported`, `HookScriptInvalid`, `ShippedFileInvalid`, `PathConflict`, `ComponentsInvalid`, `BuildStale`, `HostRejected`), a stub's `NotImplemented`, and `doctor --strict` when a `required` check fails.
+- **1**: a finding. Every config failure (`ConfigNotFound`, `ConfigAmbiguous`, `ConfigLoadFailed`, `ConfigInvalid`, `UnknownTarget`, `TargetNotEnabled`) is reported as a finding and exits 1.[^render-config-error] So is every build failure (`PackageVersionMissing`, `HookEventUnsupported`, `HookScriptInvalid`, `ModuleHookInvalid`, `ShippedFileInvalid`, `PathConflict`, `ComponentsInvalid`, `BuildStale`, `HostRejected`), a stub's `NotImplemented`, and `doctor --strict` when a `required` check fails.
 - **64**: a usage error. Examples are a negative `--lines`, a `--plugin` that is not a kebab-case plugin name, an unknown flag, an unknown `--target`, `--layout` or `--pm` value, `--config` with `--all`, a `[path]` that does not exist, and a plugin name that is not kebab-case.[^commands-test]
 
 ## Output and audiences

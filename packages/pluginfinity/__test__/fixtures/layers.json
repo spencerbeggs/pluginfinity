@@ -1,20 +1,39 @@
 {
 	"layers": [
-		["@pluginfinity/ai-plugins", "@pluginfinity/dogfood-plugin"],
-		["pluginfinity"],
-		["@pluginfinity/cli"],
-		["@pluginfinity/engine"],
-		["@pluginfinity/targets"],
-		["@pluginfinity/core"]
+		[
+			"@pluginfinity/ai-plugins",
+			"@pluginfinity/dogfood-plugin"
+		],
+		[
+			"pluginfinity"
+		],
+		[
+			"@pluginfinity/cli"
+		],
+		[
+			"@pluginfinity/engine"
+		],
+		[
+			"@pluginfinity/targets"
+		],
+		[
+			"@pluginfinity/core"
+		],
+		[
+			"@pluginfinity/hooks"
+		]
 	],
 	"tooling": [],
-	"unconstrained": ["pluginfinity-workspace"],
+	"unconstrained": [
+		"pluginfinity-workspace"
+	],
 	"requiredEdges": [
 		"@pluginfinity/ai-plugins -> pluginfinity",
 		"@pluginfinity/dogfood-plugin -> pluginfinity",
 		"pluginfinity -> @pluginfinity/cli",
 		"@pluginfinity/cli -> @pluginfinity/engine",
 		"@pluginfinity/engine -> @pluginfinity/targets",
-		"@pluginfinity/targets -> @pluginfinity/core"
+		"@pluginfinity/targets -> @pluginfinity/core",
+		"@pluginfinity/core -> @pluginfinity/hooks"
 	]
 }
