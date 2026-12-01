@@ -45,3 +45,7 @@ export const hookSchemaFiles = (): ReadonlyArray<HookSchemaFile> => [
 		content: render(schema),
 	})),
 ];
+export type { AllowedTag, Decision, DecisionTag, EventDecision, HookHost } from "./decisions.js";
+export { ALLOWED_DECISIONS, makeDecision, supports } from "./decisions.js";
+export type { Encoded, WireContext } from "./wire.js";
+export { closedResponse, encodeDecision } from "./wire.js";
