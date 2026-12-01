@@ -58,8 +58,8 @@
 		"@effected/jsonc": "catalog:effected",
 		"@effected/toml": "catalog:effected",
 		"@effected/workspaces": "catalog:effected",
-		"@types/node": "catalog:effected:build",
-		"typescript": "catalog:effected:build"
+		"@types/node": "catalog:effected",
+		"typescript": "catalog:effected"
 	},
 	"engines": {
 		"node": ">=24.11.0"

@@ -34,6 +34,7 @@ model: inherit
 - **Write tools by Claude Code's names** (`Read`, `Edit`, `Bash`, `Grep`). Name one of this plugin's own MCP tools `mcp__plugin_<plugin>_<server>__<tool>`. The build translates each for Copilot.
 - **A skill name in `tools` grants nothing.** It is a common slip, and no host reports it. A skill goes in `skills`; the `Skill` tool is what lets a Claude Code agent load others.
 - **`skills` preloads for a subagent.** An agent started as a session's main agent with `claude --agent` gets none on Claude Code, so tell it to load them when they are missing. Copilot loads them both ways.
+- **Keep the description inside 300 characters.** The host lists it in every session, and the build notes a longer one as `agent-description-long`.
 - **`skills` preloads the whole skill at every start.** List only what the agent needs on its first turn, within the preload budget in [plugin structure](structure.md#agents-and-preloads). Knowledge it needs sometimes belongs in a skill it reads when the task calls for it.
 - **Choose `model` on purpose.** `inherit` runs the agent on the session's model and is the only alias both hosts accept. `haiku`, `sonnet` and `opus` work on Claude Code and fail the Copilot build; see below.
 - **`isolation: worktree`** suits an agent that makes exploratory or destructive changes. **`memory`** needs instructions in the body to read it before and update it after, or the directory sits unused. Both are Claude Code only.

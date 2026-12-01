@@ -29,6 +29,7 @@ Choose the event from the tables below first. Then read the one page for the wor
 | Needing one event's input fields or the traps measured on it | [Per-event input and gotchas](references/events.md) |
 | Needing the exact JSON of one event or one tool's input | One file under `references/schemas/`, as described below |
 | Writing the text a hook gives the model: context, a deny or block reason, a reminder | The `persuasion` skill: how much force to use, tags and templates |
+| Writing or changing a hook on a tool event, or asking how often a hook's process starts | [Prefiltering with `if`](${CLAUDE_PLUGIN_ROOT}/skills/pluginfinity/references/hooks.md#prefiltering-with-if), in the `pluginfinity` skill: choose the entry's `if` when you choose its matcher |
 | Setting an entry's fields: `matcher`, `timeout`, `fallback`, `failClosed`, or a handler other than `script` and `binary` | [Hook entries in the config](${CLAUDE_PLUGIN_ROOT}/skills/pluginfinity/references/hooks.md), in the `pluginfinity` skill |
 
 ## Bash or native

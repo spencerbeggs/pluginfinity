@@ -29,7 +29,8 @@ The command to run is in the `pluginfinity` skill's `SKILL.md`, under "Rules tha
 
 | Flag | Meaning |
 | :-- | :-- |
-| `--skill <name>` | The skill under test, without the plugin prefix. Required |
+| `--skill <name>` | The skill under test, without the plugin prefix. Required, unless `--agent` is given |
+| `--agent <name>` | The agent under test, without the plugin prefix. A query triggers it when the client delegates to it |
 | `--positives <file>` | Queries that should trigger the skill, one per line. Required |
 | `--negatives <file>` | Queries that should not trigger it, one per line. Required |
 | `--transcript-dir <dir>` | Where the harness writes each run's transcript. Required |
@@ -44,7 +45,8 @@ The command to run is in the `pluginfinity` skill's `SKILL.md`, under "Rules tha
 - **It prints one JSON line per query** with `triggered`, `runs` and `rate`. It applies no threshold; that is step 4.
 - **Each run's transcript is kept** in `--transcript-dir`. Read one when a rate surprises you.
 - **Check it on a query you know triggers the skill before you trust a zero.** All zeroes can mean the skill never fires or that the check does not match the transcript.
-- **It is written for Claude Code.** Two functions hold everything specific to the client: `run_client`, which runs one query and writes a transcript, and `check_triggered`, which reads one. For Copilot or another client, replace those two with that client's command and whatever it records when a skill loads.
+- **An agent's description is a trigger too.** Delegation runs on it, so test it the same way with `--agent`. The check looks for an `Agent` tool call, `Task` in older releases, whose `subagent_type` names the agent. It was checked against that shape and not yet against a billed run. Run one query that you know delegates before you trust a rate.
+- **It is written for Claude Code.** Three functions hold everything specific to the client: `run_client`, which runs one query and writes a transcript, and `check_triggered` and `check_delegated`, which read one. For Copilot or another client, replace those two with that client's command and whatever it records when a skill loads.
 
 Run-to-run variance, where one query fires in some runs and not others, usually means the description is ambiguous for that query. Fix the ambiguity; do not rerun until the number looks right.
 

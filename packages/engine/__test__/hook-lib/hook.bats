@@ -68,6 +68,13 @@ load helpers
 	[ "$output" = "a|b" ]
 }
 
+@test "hook_input reads Copilot's keys by their Claude names inside a toolArgs string" {
+	make_plugin copilot
+	hook_script 'printf "%s|%s|%s|%s|%s\n" "$(hook_input tool_input.file_path)" "$(hook_input tool_input.old_string)" "$(hook_input tool_input.new_string)" "$(hook_input tool_input.content)" "$(hook_input tool_input.path)"'
+	run_script "$FIXTURES/pretooluse.edit.camel.json"
+	[ "$output" = "/tmp/z|a|b|hello|/tmp/z" ]
+}
+
 @test "hook_input still reads Claude's file_path key" {
 	make_plugin claude
 	hook_script 'hook_input tool_input.file_path'

@@ -188,8 +188,8 @@ There is no wildcard token: prose about "all of this plugin's MCP tools" must na
 
 ### Skill directories
 
-`{{skill_dir}}` is the directory of the skill whose body it is in; it is built into `SKILL.md` and into the skill's
-other `.md` files. `{{skill_dir <skill>}}` is another skill's directory, and naming the own skill is the same
+`{{skill_dir}}` is the directory of the skill whose body it is in. The build renders it in `SKILL.md` and in the
+skill's other `.md` files, but Claude Code expands what it renders only in `SKILL.md`; see the table below. `{{skill_dir <skill>}}` is another skill's directory, and naming the own skill is the same
 as the bare form. Use it where the model needs a path to put in a command:
 
 ```markdown
@@ -204,8 +204,10 @@ Run `bash "{{skill_dir}}/scripts/check.sh" --strict` and report what it prints.
 - **On Copilot it is not a path.** It is an instruction to the model to substitute one, so write it where the
   model reads it as a path, such as in a command, never where a script or another tool reads the text.
 - **Keep commands that use it in `SKILL.md`.** Claude Code expands it in the skill body it loads (Claude Code skills docs). A skill
-  script run through the Bash tool has no `CLAUDE_SKILL_DIR` (Claude Code 2.1.291, measured downstream), and
-  whether Claude Code expands it in a reference file the model opens later is not measured.
+  script run through the Bash tool has no `CLAUDE_SKILL_DIR` (Claude Code 2.1.291, measured downstream). A
+  reference file the model opens later keeps the variable as text: a downstream plugin found
+  `${CLAUDE_PLUGIN_ROOT}/skills/<skill>` unexpanded in one. The build notes each token in such a file as
+  `skill-dir-unexpanded` on Claude Code. Copilot's placeholder reads the same in any file.
 - **An agent has no skill directory.** The bare form fails the build on every host. The named form works on
   Claude Code only, written under `${CLAUDE_PLUGIN_ROOT}`, and fails on Copilot, so put it in a `claude` host block
   or have the agent invoke the skill.

@@ -23,7 +23,7 @@ import { ComponentsInvalid } from "./errors.js";
 import { appendSections, mapFrontmatter } from "./frontmatter.js";
 import type { BuildNote } from "./notes.js";
 import type { TokenContext } from "./tokens.js";
-import { renderTokens } from "./tokens.js";
+import { renderTokens, skillDirTokens } from "./tokens.js";
 
 /**
  * The most characters a built skill's `description` may hold: the Agent
@@ -136,6 +136,9 @@ export const readSkills = (
 		return { skills, failures };
 	});
 
+/** The fields a host may fold into a skill's description, which then count toward its listing. */
+const LISTING_FIELDS: ReadonlySet<string> = new Set(["when_to_use", "paths"]);
+
 /**
  * A skill rendered for a target: its files, and what the target dropped or
  * degraded from its frontmatter.
@@ -144,7 +147,7 @@ export const readSkills = (
  */
 export interface RenderedSkill {
 	readonly files: ReadonlyArray<EmittedFile>;
-	/** Each about `skills/<name>/SKILL.md`, in the order met. */
+	/** Each about `skills/<name>/SKILL.md` or another `.md` file of the skill, in the order met. */
 	readonly notes: ReadonlyArray<BuildNote>;
 	/** What the built skill costs on this target. */
 	readonly budget: SkillBudget;
@@ -217,6 +220,7 @@ export const renderSkill = (
 		const yaml = yield* frontmatterText({ name: skill.name, description, ...rest }, skill);
 		const dir = path.dirname(skill.path);
 		const out = `${target.skills.dir}/${skill.name}`;
+		const unexpanded: Array<BuildNote> = [];
 		const builtBody = appendSections("text" in rendered ? rendered.text : "", mapped.sections);
 		const content = `---\n${yaml}---\n${builtBody}`;
 		const files: Array<EmittedFile> = [
@@ -240,13 +244,37 @@ export const renderSkill = (
 				continue;
 			}
 			files.push({ path: `${out}/${file}`, content: tokened.text, mode });
+			// A host that spells the directory as a variable expands it in the body it loads, and in no file read later.
+			for (const token of skillDirTokens(processed.text)) {
+				const named = /skill_dir\s+(\S+?)\s*\}\}$/.exec(token)?.[1];
+				const spelled =
+					named === undefined || named === skill.name ? target.skills.dirSpelling.own : target.skills.dirSpelling.other;
+				if (typeof spelled === "string" && spelled.includes("${")) {
+					unexpanded.push({
+						target: id,
+						path: `skills/${skill.name}/${file}`,
+						kind: "skill-dir-unexpanded",
+						name: token,
+					});
+				}
+			}
 		}
 		const [only, ...more] = failures;
 		if (only !== undefined) {
 			return yield* Effect.fail(more.length === 0 ? only : new ComponentsInvalid({ path: dir, components: failures }));
 		}
 		const source = `skills/${skill.name}/SKILL.md`;
-		const notes = mapped.drops.map(({ field, kind }) => ({ target: id, path: source, kind, name: field }));
+		const listed = mapped.fields["disable-model-invocation"] !== true;
+		const folded = mapped.drops
+			.filter(({ field, kind }) => kind === "degraded" && LISTING_FIELDS.has(field))
+			.map(({ field }) => field);
+		// A skill the model cannot invoke is not listed, so a field folded into its description costs nothing to note.
+		const notes: Array<BuildNote> = [
+			...mapped.drops
+				.filter(({ field, kind }) => listed || kind !== "degraded" || !LISTING_FIELDS.has(field))
+				.map(({ field, kind }) => ({ target: id, path: source, kind, name: field })),
+			...unexpanded,
+		];
 		// A host that keeps when_to_use lists it after the description; one that folds it in has no such field left.
 		const whenToUse = mapped.fields.when_to_use;
 		const budget: SkillBudget = {
@@ -254,7 +282,13 @@ export const renderSkill = (
 			listing:
 				(typeof description === "string" ? description.length : 0) +
 				(typeof whenToUse === "string" ? whenToUse.length : 0),
-			listed: mapped.fields["disable-model-invocation"] !== true,
+			listingFields:
+				typeof whenToUse === "string"
+					? "description and when_to_use"
+					: folded.length > 0
+						? `description with ${folded.join(" and ")} folded in`
+						: "description",
+			listed,
 			lines: content.split("\n").length - 1,
 			words: wordCount(builtBody),
 		};

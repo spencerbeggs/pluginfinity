@@ -1,17 +1,24 @@
 import { assert, describe, it } from "@effect/vitest";
 import type { AgentBudget, SkillBudget } from "../src/budget.js";
-import { BUDGET, budgetNotes, wordCount } from "../src/budget.js";
+import { BUDGET, budgetNotes, buildCounts, wordCount } from "../src/budget.js";
 
 const skill = (name: string, over: Partial<SkillBudget> = {}): SkillBudget => ({
 	name,
 	listing: 100,
+	listingFields: "description",
 	listed: true,
 	lines: 50,
 	words: 400,
 	...over,
 });
 
-const agent = (name: string, skills: ReadonlyArray<string>): AgentBudget => ({ name, skills });
+const agent = (name: string, skills: ReadonlyArray<string>, over: Partial<AgentBudget> = {}): AgentBudget => ({
+	name,
+	description: 120,
+	skills,
+	pages: [],
+	...over,
+});
 
 describe("wordCount", () => {
 	it("counts runs of non-space text", () => {
@@ -25,14 +32,18 @@ describe("budgetNotes", () => {
 		assert.deepStrictEqual(budgetNotes("claude", [skill("a"), skill("b")], [agent("x", ["a", "b"])]), []);
 	});
 
-	it("notes a listed description over the per-skill budget, on its skill", () => {
-		const notes = budgetNotes("copilot", [skill("a", { listing: BUDGET.description + 62 })], []);
+	it("notes a listed description over the per-skill budget, on its skill, naming the fields it counted", () => {
+		const notes = budgetNotes(
+			"copilot",
+			[skill("a", { listing: BUDGET.description + 62, listingFields: "description with when_to_use folded in" })],
+			[],
+		);
 		assert.deepStrictEqual(notes, [
 			{
 				target: "copilot",
 				path: "skills/a/SKILL.md",
 				kind: "description-long",
-				name: `${BUDGET.description + 62} characters (budget ${BUDGET.description})`,
+				name: `${BUDGET.description + 62} characters of description with when_to_use folded in (budget ${BUDGET.description})`,
 			},
 		]);
 	});
@@ -81,8 +92,62 @@ describe("budgetNotes", () => {
 				target: "claude",
 				path: "agents/x.md",
 				kind: "preload-over-budget",
-				name: `6500 words in 2 skills (budget ${BUDGET.preload})`,
+				name: `6500 words in 2 SKILL.md bodies (budget ${BUDGET.preload})`,
 			},
 		]);
+	});
+
+	it("notes an agent description over its budget, and not one at it", () => {
+		const notes = budgetNotes(
+			"claude",
+			[],
+			[
+				agent("long", [], { description: BUDGET.agentDescription + 1 }),
+				agent("fits", [], { description: BUDGET.agentDescription }),
+			],
+		);
+		assert.deepStrictEqual(notes, [
+			{
+				target: "claude",
+				path: "agents/long.md",
+				kind: "agent-description-long",
+				name: `${BUDGET.agentDescription + 1} characters (budget ${BUDGET.agentDescription})`,
+			},
+		]);
+	});
+
+	it("notes an agent that preloads a skill the model cannot invoke, by the skill", () => {
+		const notes = budgetNotes(
+			"claude",
+			[skill("open"), skill("mine", { listed: false })],
+			[agent("x", ["open", "mine", "elsewhere"])],
+		);
+		assert.deepStrictEqual(notes, [{ target: "claude", path: "agents/x.md", kind: "preload-user-only", name: "mine" }]);
+	});
+});
+
+describe("buildCounts", () => {
+	it("gives every count, under budget or over, in name order", () => {
+		const counts = buildCounts(
+			[skill("b", { listing: 80, words: 900 }), skill("a", { listing: 700, listed: false, lines: 12 })],
+			[agent("y", ["b", "elsewhere"], { pages: ["b/references/one.md", "b/references/gone.md"] }), agent("x", [])],
+			new Map([["b/references/one.md", 250]]),
+		);
+		assert.deepStrictEqual(counts, {
+			listing: { skills: 1, characters: 80 },
+			skills: [
+				{ name: "a", listed: false, listing: 700, lines: 12, words: 400 },
+				{ name: "b", listed: true, listing: 80, lines: 50, words: 900 },
+			],
+			agents: [
+				{ name: "x", description: 120, preload: { skills: [], words: 0 }, linked: { pages: [], words: 0 } },
+				{
+					name: "y",
+					description: 120,
+					preload: { skills: ["b"], words: 900 },
+					linked: { pages: ["b/references/one.md", "b/references/gone.md"], words: 250 },
+				},
+			],
+		});
 	});
 });

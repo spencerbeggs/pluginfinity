@@ -142,6 +142,54 @@ An empty or `*` matcher, a list that already holds `new` and a matcher without `
 regex that matches `startup` but not `new`, such as `^start`, is left alone with a `hook-matcher-regex` note:
 widen it by hand, or write it as a list.
 
+## Prefiltering with `if`
+
+A matcher of `Bash` starts the hook's process on every shell call. Most of those calls are not the hook's
+business, and the script exits at its first check. On Claude Code, `if` stops the process from starting at all.
+
+```ts
+hooks: {
+	PostToolUse: [
+		{ matcher: "Bash", if: "Bash(git commit *)", script: "hooks/post-tool-use/git.sh" },
+		{ matcher: "Bash", if: "Bash(git push *)", script: "hooks/post-tool-use/git.sh" },
+	],
+}
+```
+
+What Claude Code does with the rule (Claude Code hooks docs):
+
+- **`if` holds one permission rule.** It takes no list and no alternation. A script that covers several
+  commands needs one entry for each pattern, as above.
+- **It matches the tool name and the arguments together.** A `Bash(...)` rule on an entry whose matcher also
+  names `Edit` stops the hook for `Edit`. Give each tool its own entry.
+- **Each part of a compound command is checked:** across `&&`, `;`, a pipe, `$()` and backticks. A leading
+  `VAR=value` is stripped. When Claude Code cannot split the command, the hook runs.
+- **A rule matches the command as written.** `Bash(vitest *)` does not match `./node_modules/.bin/vitest run`
+  or `npx vitest run`. Each spelling needs its own entry.
+- **`*` may lead a pattern or sit inside it.** A trailing `*` also matches the bare command, but only when it
+  is the rule's one wildcard.
+- **The filter is best effort.** For a hard allow or deny, Claude Code's docs say to use the permission
+  system. A guard must not depend on `if`.
+
+How to choose one:
+
+1. **Make the `if` entries a superset of what the script accepts.** An `if` narrower than the script's own
+   filter turns the hook off for commands it should handle, with no error. When no superset can be written,
+   leave the entry unfiltered and say why in a comment.
+2. **Keep the script's own filter.** Copilot never sees `if`: the build drops it with a `hook-field-dropped`
+   note, so the hook runs there on every matcher hit. An older Claude Code may ignore the field.
+3. **Set no `if` on a guard that must run,** such as a `failClosed` entry, or on a hook whose real filter is
+   something a rule cannot express, such as the agent type.
+4. **Make the script safe to run twice for one tool call.** A command that matches two of its entries may
+   start it twice. Whether Claude Code runs identical handlers once is not measured. Guard on `tool_use_id`
+   when a second run would do harm.
+
+On Copilot the two entries above become two entries with the same matcher and no `if`, so the script runs
+twice for every `bash` call. When that matters, give Copilot one unfiltered entry of its own: list the event
+under `copilot.hooks`, which replaces the base entries for that event on Copilot only.
+
+Not measured: which Claude Code release added `if`, and what an older release does with the field.
+
 ## What ships
 
 Every host gets the source `hooks/` directory whole, so a script can source helpers the config never

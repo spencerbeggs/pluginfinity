@@ -293,6 +293,29 @@ export class HostRejected extends Schema.TaggedError<HostRejected>()("HostReject
 }
 
 /**
+ * `lint --changed` could not ask git which files changed: git is missing, or
+ * the plugin is not in a repository with a commit.
+ *
+ * @public
+ */
+export class ChangesUnknown extends Schema.TaggedError<ChangesUnknown>()("ChangesUnknown", {
+	/** The plugin root git was asked about. */
+	path: Schema.String,
+	/** The command line, as run. */
+	command: Schema.String,
+	/** What git printed on stderr, trimmed, or why it did not run. */
+	output: Schema.String,
+}) {
+	override get message(): string {
+		return `could not list the changed files under ${this.path}: ${this.output === "" ? `\`${this.command}\` failed` : this.output}`;
+	}
+
+	get remediation(): Remediation {
+		return { hint: "Run lint without --changed, or from a git repository that has a commit." };
+	}
+}
+
+/**
  * A target lacks a hook event the config uses, and an entry for it does not
  * set `fallback: "omit"`.
  *
@@ -555,6 +578,7 @@ export type BuildError =
 	| PackageVersionMissing
 	| BuildStale
 	| HostRejected
+	| ChangesUnknown
 	| HookEventUnsupported
 	| HookScriptInvalid
 	| ShippedFileInvalid
@@ -565,6 +589,7 @@ const BUILD_ERROR_TAGS: ReadonlyArray<string> = [
 	"PackageVersionMissing",
 	"BuildStale",
 	"HostRejected",
+	"ChangesUnknown",
 	"HookEventUnsupported",
 	"HookScriptInvalid",
 	"ShippedFileInvalid",

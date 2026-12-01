@@ -36,7 +36,7 @@ export const lintLines = (files: ReadonlyArray<FileLint>, advisory: boolean): Re
 		const advisories = count(file, "advisory");
 		if (shown.length === 0 && advisories === 0) continue;
 		lines.push(
-			`${file.path}: ${count(file, "finding")} findings, ${advisories} advisory, ${file.words} words`,
+			`${file.path}: ${count(file, "finding")} findings, ${advisories} advisory, ${file.words} words, ${lintDensity(file)} findings per 1,000 words`,
 			...shown.map(
 				(finding) =>
 					`  ${finding.line}:${finding.column} ${finding.rule} ${finding.match}${finding.level === "advisory" ? " (advisory)" : ""}`,
@@ -50,5 +50,15 @@ export const lintLines = (files: ReadonlyArray<FileLint>, advisory: boolean): Re
 	return lines;
 };
 
-/** One file's JSON shape: its config is already known to whoever ran the command per plugin. */
-export const lintJson = ({ config, path, words, findings }: FileLint) => ({ config, path, words, findings });
+/** Findings, advisories left out, for each 1,000 words of prose, to one decimal place. */
+export const lintDensity = (file: FileLint): number =>
+	file.words === 0 ? 0 : Math.round((count(file, "finding") / file.words) * 10000) / 10;
+
+/** One file's JSON shape, with its density: findings for each 1,000 words. */
+export const lintJson = (file: FileLint) => ({
+	config: file.config,
+	path: file.path,
+	words: file.words,
+	density: lintDensity(file),
+	findings: file.findings,
+});
