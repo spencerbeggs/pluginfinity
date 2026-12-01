@@ -1,5 +1,12 @@
 # @pluginfinity/ai-plugins
 
+## 0.7.0
+
+### Features
+
+- The `hooks` skill teaches module hooks: writing one with `@pluginfinity/hooks`, testing it and wiring it into the config
+- The `pluginfinity` skill's hooks reference covers the `module` entry
+
 ## 0.6.0
 
 ### Features

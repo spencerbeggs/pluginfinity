@@ -1,5 +1,29 @@
 # pluginfinity
 
+## 0.7.0
+
+### Features
+
+#### TypeScript module hooks
+
+- `pluginfinity build` now accepts a `module` hook entry. The build bundles the TypeScript file and its imports into one `.mjs` file and runs it on node, for Claude Code and GitHub Copilot alike.
+
+```ts
+hooks: {
+	PreToolUse: [{ matcher: "Bash", module: "hooks/pre-tool-use/guard.ts", timeout: 10 }],
+},
+```
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @pluginfinity/cli | dependency | updated | 0.6.0 | 0.7.0 |
+| @pluginfinity/core | dependency | updated | 0.4.0 | 0.5.0 |
+| @pluginfinity/engine | dependency | updated | 0.6.0 | 0.7.0 |
+| @pluginfinity/targets | dependency | updated | 0.5.0 | 0.5.1 |
+| @pluginfinity/hooks | dependency | added | — | 0.7.0 |
+
 ## 0.6.0
 
 ### Features

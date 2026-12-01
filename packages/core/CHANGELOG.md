@@ -1,5 +1,21 @@
 # @pluginfinity/core
 
+## 0.5.0
+
+### Features
+
+- A hook entry can name a TypeScript `module`, with an optional `maxBytes` limit on the bundled file
+
+### Refactoring
+
+- The hook contract (event schemas, tool inputs, JSON Schema and Zig generators) moved to `@pluginfinity/hooks/contract`. `CLAUDE_HOOK_EVENTS` and `ClaudeHookEvent` are still exported from `@pluginfinity/core`.
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @pluginfinity/hooks | dependency | added | — | 0.7.0 |
+
 ## 0.4.0
 
 ### Features

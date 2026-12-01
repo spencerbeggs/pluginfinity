@@ -1,0 +1,15 @@
+# @pluginfinity/hooks
+
+## 0.7.0
+
+### Features
+
+- Adds `@pluginfinity/hooks`, the package a TypeScript hook imports. It owns the hook contract (event and tool-input schemas, JSON Schema and Zig generators), the decision and wire encoding, and a run-time for hooks written as modules.
+
+- `Hook.<Event>.make` builds a typed hook for each Claude Code event
+
+- `runHook` and `main` read the event from stdin, run the hook and write its decision
+
+- A `HookContext` gives the hook its event, environment and log
+
+- The `@pluginfinity/hooks/testing` entry point runs a hook in a test without a host
