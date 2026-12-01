@@ -1,4 +1,5 @@
 import type { Target } from "@pluginfinity/core";
+import { FACTS_SCHEMA_VERSION } from "@pluginfinity/hooks/contract";
 
 const singleQuote = (value: string): string => `'${value.replaceAll("'", `'\\''`)}'`;
 
@@ -71,6 +72,7 @@ export const renderFacts = (
 	const runtime = target.tools.runtime;
 	return `${JSON.stringify(
 		{
+			schema: FACTS_SCHEMA_VERSION,
 			host,
 			plugin: plugin.host,
 			tools: {

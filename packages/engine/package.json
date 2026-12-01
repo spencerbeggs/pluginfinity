@@ -40,6 +40,7 @@
 		"@effected/workspaces": "catalog:effected:exact",
 		"@effected/yaml": "catalog:effected:exact",
 		"@pluginfinity/core": "workspace:*",
+		"@pluginfinity/hooks": "workspace:*",
 		"@pluginfinity/targets": "workspace:*",
 		"jiti": "^2.6.1"
 	},
@@ -47,7 +48,6 @@
 		"@effect/platform-node": "catalog:effected",
 		"@effect/vitest": "catalog:effected",
 		"@effected/memfs": "catalog:effected",
-		"@pluginfinity/hooks": "workspace:*",
 		"@types/node": "catalog:effected",
 		"effect": "catalog:effected",
 		"typescript": "catalog:effected"

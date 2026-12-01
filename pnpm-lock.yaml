@@ -490,6 +490,9 @@ importers:
       '@pluginfinity/core':
         specifier: workspace:*
         version: link:../core
+      '@pluginfinity/hooks':
+        specifier: workspace:*
+        version: link:../hooks
       '@pluginfinity/targets':
         specifier: workspace:*
         version: link:../targets
@@ -506,9 +509,6 @@ importers:
       '@effected/memfs':
         specifier: catalog:effected
         version: 0.30.1(effect@4.1.7)
-      '@pluginfinity/hooks':
-        specifier: workspace:*
-        version: link:../hooks
       '@types/node':
         specifier: catalog:effected
         version: 26.6.11
@@ -521,6 +521,9 @@ importers:
 
   packages/hooks:
     devDependencies:
+      '@effect/platform-node':
+        specifier: catalog:effected
+        version: 4.1.7(effect@4.1.7)(redis@6.4.0)
       '@effect/vitest':
         specifier: catalog:effected
         version: 4.1.7(effect@4.1.7)(vitest@5.1.2)

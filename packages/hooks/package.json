@@ -32,12 +32,14 @@
 		"types:check": "tsc --noEmit"
 	},
 	"devDependencies": {
+		"@effect/platform-node": "catalog:effected",
 		"@effect/vitest": "catalog:effected",
 		"@types/node": "catalog:effected",
 		"effect": "catalog:effected",
 		"typescript": "catalog:effected"
 	},
 	"peerDependencies": {
+		"@effect/platform-node": "catalog:effected:peers",
 		"effect": "catalog:effected:peers"
 	},
 	"engines": {
