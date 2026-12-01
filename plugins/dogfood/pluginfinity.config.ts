@@ -9,6 +9,7 @@ export default defineConfig({
 		PreToolUse: [
 			{ matcher: "Bash", script: "hooks/pre-tool-use.sh", timeout: 5, failClosed: true },
 			{ matcher: "Read", script: "hooks/crash.sh", timeout: 5 },
+			{ matcher: "Bash", module: "hooks/pre-tool-use/guard.ts", timeout: 10 },
 		],
 		PostToolUse: [
 			{ matcher: "Bash", script: "hooks/post-tool-use.sh", timeout: 5 },

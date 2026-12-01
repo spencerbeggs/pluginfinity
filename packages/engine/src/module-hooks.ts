@@ -10,11 +10,12 @@ import { ModuleHookInvalid } from "./errors.js";
 import { bundledPath } from "./hooks.js";
 
 /**
- * The size a module hook's bundle may reach when its entry sets no `maxBytes`.
+ * The size a module hook's bundle may reach when its entry sets no `maxBytes`: twice the
+ * measured dogfood guard (288 KB, with @effected/shell and the whole runtime), rounded up to 256 KiB.
  *
  * @public
  */
-export const MODULE_MAX_BYTES = 1024 * 1024;
+export const MODULE_MAX_BYTES = 768 * 1024;
 
 /** The flag a bundle answers its event and tools to (the runner's `DESCRIBE_FLAG`). */
 const DESCRIBE_FLAG = "--pluginfinity-describe";
@@ -121,6 +122,8 @@ export const bundleModuleHook = (
 							entryFileNames: path.basename(output),
 							minify: true,
 							sourcemap: true,
+							// The map names the sources; their text stays out of the plugin.
+							sourcemapExcludeSources: true,
 							codeSplitting: false,
 						});
 						return generated.output[0];

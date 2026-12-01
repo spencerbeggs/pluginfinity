@@ -11,6 +11,11 @@
 		"validate": "pluginfinity validate"
 	},
 	"devDependencies": {
+		"@effect/platform-node": "catalog:effected",
+		"@effect/vitest": "catalog:effected",
+		"@effected/shell": "catalog:effected",
+		"@pluginfinity/hooks": "workspace:*",
+		"effect": "catalog:effected",
 		"pluginfinity": "workspace:*"
 	}
 }

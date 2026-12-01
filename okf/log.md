@@ -12,6 +12,7 @@
 * Added @pluginfinity/hooks
 * Updated pluginfinity_hooks, the Zig hook library
 * Updated pluginfinity.config.ts
+* Updated dogfood plugin fixture
 
 ## 2026-11-29
 

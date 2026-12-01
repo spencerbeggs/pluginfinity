@@ -75,6 +75,26 @@
 						"timeout": 5
 					}
 				]
+			},
+			{
+				"matcher": "Bash",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "env",
+						"args": [
+							"PLUGINFINITY_EVENT=PreToolUse",
+							"PLUGINFINITY_HOST=claude",
+							"PLUGINFINITY_PLUGIN=pluginfinity-dogfood",
+							"sh",
+							"-c",
+							"r=$1; shift; command -v node >/dev/null 2>&1 || exit \"${PLUGINFINITY_FAIL_CLOSED:-0}\"; PLUGINFINITY_ROOT=\"$r\" exec node \"$0\" \"$@\"",
+							"${CLAUDE_PLUGIN_ROOT}/hooks/pre-tool-use/guard.mjs",
+							"${CLAUDE_PLUGIN_ROOT}"
+						],
+						"timeout": 10
+					}
+				]
 			}
 		],
 		"PostToolUse": [

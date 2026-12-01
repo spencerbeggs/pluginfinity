@@ -1,0 +1,47 @@
+{
+	"schema": 1,
+	"host": "copilot",
+	"plugin": "pluginfinity-dogfood",
+	"tools": {
+		"names": {
+			"Read": "view",
+			"Bash": "bash",
+			"Edit": "edit",
+			"MultiEdit": "edit",
+			"Write": "create",
+			"Agent": "task",
+			"Task": "task",
+			"Grep": "grep",
+			"Glob": "glob",
+			"WebFetch": "web_fetch",
+			"WebSearch": "web_search",
+			"Skill": "skill"
+		},
+		"plugin": "pluginfinity-dogfood",
+		"mcp": "{server}-{tool}",
+		"servers": [
+			"dogfood"
+		],
+		"unlisted": "unresolved"
+	},
+	"has": {
+		"skills": [
+			"env-probe",
+			"hook-eval"
+		],
+		"agents": [
+			"eval-subagent"
+		],
+		"monitors": [],
+		"servers": [
+			"dogfood"
+		]
+	},
+	"env": {
+		"vars": {
+			"PFDOG_COLOR": "blue",
+			"PFDOG_SHAPE": "circle",
+			"PFDOG_LEVEL": "1"
+		}
+	}
+}

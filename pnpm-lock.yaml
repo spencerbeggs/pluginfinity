@@ -230,6 +230,9 @@ catalogs:
     '@effected/plugin':
       specifier: ^0.7.1
       version: 0.7.1
+    '@effected/shell':
+      specifier: ^0.3.3
+      version: 0.3.3
     '@effected/toml':
       specifier: ^0.22.0
       version: 0.22.0
@@ -643,6 +646,21 @@ importers:
 
   plugins/dogfood:
     devDependencies:
+      '@effect/platform-node':
+        specifier: catalog:effected
+        version: 4.1.7(effect@4.1.7)(redis@6.4.0)
+      '@effect/vitest':
+        specifier: catalog:effected
+        version: 4.1.7(effect@4.1.7)(vitest@5.1.2)
+      '@effected/shell':
+        specifier: catalog:effected
+        version: 0.3.3(effect@4.1.7)
+      '@pluginfinity/hooks':
+        specifier: workspace:*
+        version: link:../../packages/hooks
+      effect:
+        specifier: catalog:effected
+        version: 4.1.7
       pluginfinity:
         specifier: workspace:*
         version: link:../../packages/pluginfinity
@@ -1123,6 +1141,12 @@ packages:
 
   '@effected/semver@0.24.0':
     resolution: {integrity: sha512-ASdcODr70fWjvRLfa4EkSIwnjrTCj8xz3iq3eDKBOrAAEOCMjSTjBD6akbnVZIO3n3tToFZKMyHgCwI1cUsIKQ==}
+    engines: {node: '>=24.11.0'}
+    peerDependencies:
+      effect: 4.1.7
+
+  '@effected/shell@0.3.3':
+    resolution: {integrity: sha512-sj1HbAkuSukWagiDWhohNDm+MFN1sMjICkwrqLNsL5Z/wFyiGFPYrEhLLwX8x4o2rvqDGUr5yMAqkxKhMxdRWA==}
     engines: {node: '>=24.11.0'}
     peerDependencies:
       effect: 4.1.7
@@ -3867,6 +3891,10 @@ snapshots:
       effect: 4.1.7
 
   '@effected/semver@0.24.0(effect@4.1.7)':
+    dependencies:
+      effect: 4.1.7
+
+  '@effected/shell@0.3.3(effect@4.1.7)':
     dependencies:
       effect: 4.1.7
 
