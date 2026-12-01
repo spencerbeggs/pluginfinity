@@ -1,5 +1,31 @@
 # @pluginfinity/cli
 
+## 0.6.0
+
+### Features
+
+#### `--report` on `build` and `validate`
+
+- `--report` prints every count beside its budget under each target: the listing, each skill and each agent. Agents and CI always get the same numbers, as `counts` on each build or validation.
+
+#### `lint --changed`
+
+- `pluginfinity lint --changed` checks only the files git reports as changed or untracked. Outside a git repository it exits 1 with a `ChangesUnknown` finding.
+
+#### Lint output
+
+- Each file's line, and its JSON, now gives its density: findings for each 1,000 words. In JSON, each finding carries its sentence as `text`.
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @effected/cli-kit | dependency | updated | 0.34.0 | 0.34.1 |
+| @effected/config-file | dependency | updated | 0.34.0 | 0.35.0 |
+| @effected/kit | dependency | updated | 0.15.0 | 0.16.0 |
+| @effected/xdg | dependency | updated | 0.27.0 | 0.28.0 |
+| @pluginfinity/engine | dependency | updated | 0.5.1 | 0.6.0 |
+
 ## 0.5.1
 
 ### Dependencies
