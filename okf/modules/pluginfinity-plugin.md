@@ -41,10 +41,10 @@ sources:
     title: The plugin-engineer build test
 generated:
   by: okfit/claude-code
-  at: 2026-11-29T20:15:16Z
+  at: 2026-12-01T04:57:03Z
 x-okfit-integrity:
   generated:
-    body: e5db9790de984485
+    body: 53097999687ff09a
 ---
 
 # pluginfinity companion plugin
@@ -94,6 +94,10 @@ One test keeps the content from drifting. The recipe drift test ties each recipe
 ## Boundary with dogfood
 
 The companion uses only the CLI features a real plugin needs. CLI features it has no use for are exercised by the [dogfood fixture](dogfood.md) instead, never by adding them to the companion for coverage.
+
+## Version
+
+The plugin is versioned in lockstep with the CLI. `pluginfinity`, `@pluginfinity/cli`, `@pluginfinity/engine` and this package are one `fixed` group in `.changeset/config.json`, so a release of any of them gives all four the same version. The guidance an installed plugin carries therefore names the CLI version it was written for. Before 2026-12-01 the plugin was versioned by itself, and it reported 0.4.0 beside a 0.5.1 CLI with nothing to say which CLI its pages described.
 
 [^package-manifest]: `../../plugins/pluginfinity/package.json`
 [^hooks-reference]: `../../plugins/pluginfinity/skills/pluginfinity/references/hooks.md`

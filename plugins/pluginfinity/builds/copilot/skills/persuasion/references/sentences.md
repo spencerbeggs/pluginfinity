@@ -53,6 +53,7 @@ So apply these where a misread costs something, and do not apply them everywhere
 pluginfinity lint
 pluginfinity lint --advisory
 pluginfinity lint --max 40
+pluginfinity lint --changed
 ```
 
 `pluginfinity lint` reads the source, not a build:
@@ -68,6 +69,7 @@ It skips frontmatter, code, HTML comments and link destinations. It counts a bod
 | `semicolon` | finding | Each semicolon in prose |
 | `long-sentence` | finding | A sentence over 25 words, with its count |
 | `synonym-rotation` | finding | A second verb for one action in a file, such as `verify` after `check` |
+| `merge-leftover` | finding, advisory | In a page under a skill, not in `SKILL.md` or an agent: a `Related skills` heading is a finding, and "this skill" or "that skill" is an advisory |
 | `joined-clauses` | advisory | A sentence of 15 words or more with ", and", ", but", ", so" or ", or" |
 | `passive-voice` | advisory | A form of "be" and a past participle |
 | `present-perfect` | advisory | "has", "have" or "had" and a past participle |
@@ -75,6 +77,21 @@ It skips frontmatter, code, HTML comments and link destinations. It counts a bod
 - **A finding is something you can point at. An advisory is a pattern that is sometimes wrong:** "is required" is reported as passive and is fine.
 - **The command exits 0 whatever it finds.** `--max <n>` makes it exit 1 when there are more than `n` findings. To stop the count growing, set it to today's count and lower it as you fix pages. It never counts an advisory.
 - **`--advisory` lists the advisory findings.** Without it only their count is shown.
-- **Under an agent the output is one JSON object** with `totals` and, for each file, every finding with its `rule`, `level`, `line`, `column`, `match` and `message`.
+- **`--changed` checks only the files git reports as changed or untracked.** Use it after an edit, when the whole plugin's count is noise.
+- **Under an agent the output is one JSON object** with `totals` and, for each file, its `words`, its `density` and every finding. A finding has its `rule`, `level`, `line`, `column`, `match`, `text` and `message`. `text` is the whole sentence. `density` is the file's findings for each 1,000 words.
+- **A table cell is checked as prose.** When a table holds data, such as one row for each package, turn the rules off around it:
+
+  ```markdown
+  <!-- pluginfinity:lint-off semicolon long-sentence -->
+
+  | Package | Ships |
+  | :-- | :-- |
+  | `x` | parse; stringify; edit |
+
+  <!-- /pluginfinity:lint-off -->
+  ```
+
+- **A marker names the rules it turns off.** With no rule it turns off every rule. Each marker is on a line of its own, and one that is never closed runs to the end of the file. No build keeps a marker.
+- **Turn `synonym-rotation` off around a domain term,** such as a Schema "check" in a page that also says "verify". A verb inside the markers is not counted as a use.
 - **It does not read hook scripts**, so text a hook prints is yours to check.
 - **A clean result means the patterns found nothing.** It does not show that the page is clear, or that a rewrite kept its meaning. Read the page.

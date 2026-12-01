@@ -19,8 +19,12 @@ export const BUILD_NOTE_KINDS = [
 	"hook-matcher-regex",
 	"hook-matcher-native-regex",
 	"hook-field-dropped",
+	"skill-dir-unexpanded",
+	"link-broken",
 	"description-long",
 	"body-long",
+	"agent-description-long",
+	"preload-user-only",
 	"preload-over-budget",
 	"listing-over-budget",
 	"skills-over-budget",
@@ -44,13 +48,19 @@ export const BUILD_NOTE_KINDS = [
  * hook where the host ignores the matcher, which the native library applies only
  * when the hooks were built with regex support (`hook-matcher-native-regex`),
  * or left out a hook entry field the host's hooks format has no place for, such
- * as `if` or `async` (`hook-field-dropped`). The last five are about what the
- * plugin spends on the host, not what the host could not carry: a listed skill
- * description (`description-long`) or a `SKILL.md` (`body-long`) over its
- * budget, an agent that preloads more skill text than its budget
- * (`preload-over-budget`), and a plugin whose listed descriptions
- * (`listing-over-budget`) or model-invocable skills (`skills-over-budget`)
- * exceed theirs. Their `name` holds the count and the budget.
+ * as `if` or `async` (`hook-field-dropped`). Two are about what a built file
+ * says: a skill directory token in a file the host expands nothing in
+ * (`skill-dir-unexpanded`, named by the token), and a relative link or an
+ * anchor that leads nowhere in the build (`link-broken`, named by the
+ * destination and its line). The last seven are about what the plugin spends
+ * on the host, not what the host could not carry: a listed skill description
+ * (`description-long`) or a `SKILL.md` (`body-long`) over its budget, an
+ * agent whose description is over its budget (`agent-description-long`), that
+ * preloads a skill the model cannot invoke (`preload-user-only`, named by the
+ * skill) or more skill text than its budget (`preload-over-budget`), and a
+ * plugin whose listed descriptions (`listing-over-budget`) or model-invocable
+ * skills (`skills-over-budget`) exceed theirs. A budget note's `name` holds
+ * the count and the budget.
  *
  * @public
  */
@@ -64,7 +74,7 @@ export type BuildNoteKind = (typeof BUILD_NOTE_KINDS)[number];
  */
 export interface BuildNote {
 	readonly target: KnownTargetId;
-	/** Plugin-relative component path (e.g. `agents/okf-docs.md`, `skills/x/SKILL.md`), or `config` for hooks and servers. */
+	/** Plugin-relative source path (e.g. `agents/okf-docs.md`, `skills/x/SKILL.md`, `skills/x/references/y.md`), or `config` for hooks and servers. */
 	readonly path: string;
 	readonly kind: BuildNoteKind;
 	/** The field, tool or event name, e.g. `color`, `ToolSearch`, `Notification`, `lspServers.md.diagnostics`. */

@@ -7,6 +7,12 @@
 const OPEN_PREFIX = /^\s*<!--\s*pluginfinity:only\s+/;
 const CLOSE = /^\s*<!--\s*\/pluginfinity:only\s*-->\s*$/;
 const MARKER = /<!--\s*\/?pluginfinity:only/;
+/**
+ * A line holding only a prose lint marker: `<!-- pluginfinity:lint-off [rule…] -->`
+ * or `<!-- /pluginfinity:lint-off -->`. It speaks to `lint`, so no build keeps it.
+ */
+const LINT_LINE = /^\s*<!--\s*\/?pluginfinity:lint-off\b[^>]*-->\s*$/;
+const LINT_MARKER = /<!--\s*\/?pluginfinity:lint-off\b/;
 
 /**
  * The target ids of a host block's opening line, or `undefined` when the line
@@ -99,7 +105,7 @@ export const mapHostBlocks = (
 	known: ReadonlyArray<string>,
 ): { readonly text: string; readonly lines: ReadonlyArray<number> } | { readonly problem: HostBlockProblem } => {
 	const lines = text.split("\n");
-	if (!MARKER.test(text)) return { text, lines: lines.map((_, index) => index + 1) };
+	if (!MARKER.test(text) && !LINT_MARKER.test(text)) return { text, lines: lines.map((_, index) => index + 1) };
 	const kept: Array<string> = [];
 	const sources: Array<number> = [];
 	const push = (line: string, number: number): void => {
@@ -145,6 +151,7 @@ export const mapHostBlocks = (
 		if (MARKER.test(stripInlineCode(line))) {
 			return { problem: { line: number, message: "a host block marker must be on a line of its own" } };
 		}
+		if (LINT_LINE.test(line)) continue;
 		if (keep) push(line, number);
 	}
 	if (open !== undefined) return { problem: { line: open.line, message: "a host block is never closed" } };
@@ -153,7 +160,7 @@ export const mapHostBlocks = (
 
 /**
  * Keep the passages of a body's host blocks that list `target`, drop the
- * rest, and remove every marker line. Blocks do not nest; an unclosed block,
+ * rest, and remove every marker line, a prose lint marker's line included. Blocks do not nest; an unclosed block,
  * a stray close, a marker that is not on a line of its own, or an id outside
  * `known` is a problem, and the body is not rewritten. Tokens and
  * `pluginfinity://` links are left for {@link renderTokens}, which runs after.

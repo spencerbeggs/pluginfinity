@@ -82,7 +82,8 @@ names it or `files` lists it.
   notes each budget a plugin is over; [plugin structure](references/structure.md) says what to do about one.
 - **A description is the whole trigger.** It says when to use the skill or delegate to the agent, in the user's
   terms, and never summarizes the steps. Nothing loads a skill because a file matches its `paths`.
-- **Check a changed description still triggers** with this skill's harness. Every run is a billed model call.
+- **Check a changed description still triggers** with this skill's harness. `--agent <name>` in place of
+  `--skill` checks that the client delegates to an agent. Every run is a billed model call.
   Read [proving a skill](references/skill-evals.md) first. Then start with `--dry-run`, which prints the plan
   and runs nothing:
 

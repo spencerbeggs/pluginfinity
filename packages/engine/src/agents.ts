@@ -19,7 +19,7 @@ import type { ComponentInvalid, ConfigIssue } from "./errors.js";
 import { appendSections, mapFrontmatter } from "./frontmatter.js";
 import type { BuildNote } from "./notes.js";
 import type { TokenContext } from "./tokens.js";
-import { renderTokens } from "./tokens.js";
+import { linkedSkillPages, renderTokens } from "./tokens.js";
 
 /**
  * One agent as read from `agents/<name>.md`: its name, its decoded
@@ -108,7 +108,7 @@ export interface RenderedAgent {
 	readonly file: EmittedFile;
 	/** Each about `agents/<name>.md`, in the order met. */
 	readonly notes: ReadonlyArray<BuildNote>;
-	/** The skills the built agent preloads on this target. */
+	/** What the built agent costs on this target. */
 	readonly budget: AgentBudget;
 }
 
@@ -168,7 +168,9 @@ export const renderAgent = (
 			notes: mapped.drops.map(({ field, kind }) => ({ target: id, path: source, kind, name: field })),
 			budget: {
 				name: agent.name,
+				description: typeof description === "string" ? description.length : 0,
 				skills: Array.isArray(mapped.fields.skills) ? mapped.fields.skills.map(String) : [],
+				pages: linkedSkillPages(body.text),
 			},
 		};
 	});

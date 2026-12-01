@@ -11,10 +11,10 @@ const FLAGS: ReadonlyArray<readonly [args: ReadonlyArray<string>, flags: Readonl
 		["plugin", "add"],
 		["--target", "--dir"],
 	],
-	[["build"], ["--target", "--all", "--check", "--config"]],
-	[["validate"], ["--target", "--all", "--config", "--no-host"]],
+	[["build"], ["--target", "--all", "--check", "--config", "--report"]],
+	[["validate"], ["--target", "--all", "--config", "--no-host", "--report"]],
 	[["doctor"], ["--all", "--config", "--strict"]],
-	[["lint"], ["--all", "--config", "--max", "--advisory"]],
+	[["lint"], ["--all", "--config", "--max", "--changed", "--advisory"]],
 ];
 
 describe("every command's help", () => {
@@ -179,6 +179,30 @@ describe("build and validate", () => {
 			}),
 		);
 
+		it.effect("build and validate give every count to an agent, and to a person who asks with --report", () =>
+			Effect.gen(function* () {
+				const cwd = yield* writeTree(LINTED_TREE);
+				const plain = yield* runCli(["build", "--target", "claude", "--human"], { cwd });
+				assert.strictEqual(plain.stdout.length, 1);
+				const expected = [
+					"  = listing: 17 of 3000 characters in 1 of 8 model-invocable skills",
+					"  = skills/alpha: listing 17 of 300 characters, 6 of 500 lines, 10 words",
+				];
+				const human = yield* runCli(["build", "--target", "claude", "--report", "--human"], { cwd });
+				assert.deepStrictEqual(human.stdout.slice(1), expected);
+				const validated = yield* runCli(["validate", "--no-host", "--target", "claude", "--report", "--human"], {
+					cwd,
+				});
+				assert.deepStrictEqual(validated.stdout.slice(1), expected);
+				const agent = yield* runCli(["build", "--target", "claude", "--agent"], { cwd });
+				assert.deepStrictEqual(JSON.parse(agent.stdout[0] ?? "").builds[0].counts, {
+					listing: { skills: 1, characters: 17 },
+					skills: [{ name: "alpha", listed: true, listing: 17, lines: 6, words: 10 }],
+					agents: [],
+				});
+			}),
+		);
+
 		it.effect("validate prints the notes for people and lists them for an agent", () =>
 			Effect.gen(function* () {
 				const cwd = yield* writeTree(NOTED_TREE);
@@ -301,7 +325,7 @@ describe("lint", () => {
 				const result = yield* runCli(["lint", "--human"], { cwd });
 				assert.strictEqual(result.code, 0);
 				assert.deepStrictEqual(result.stdout, [
-					"skills/alpha/SKILL.md: 1 findings, 1 advisory, 10 words",
+					"skills/alpha/SKILL.md: 1 findings, 1 advisory, 10 words, 100 findings per 1,000 words",
 					"  6:14 semicolon ;",
 					"1 findings and 1 advisory in 1 files, 10 words",
 				]);
@@ -326,6 +350,8 @@ describe("lint", () => {
 				assert.deepStrictEqual(report.totals, { files: 1, words: 10, findings: 1, advisories: 1 });
 				assert.strictEqual(report.max, null);
 				assert.strictEqual(report.files[0].path, "skills/alpha/SKILL.md");
+				assert.strictEqual(report.files[0].density, 100);
+				assert.strictEqual(report.files[0].findings[0].text, "Run the build; read the notes.");
 				assert.deepStrictEqual(
 					report.files[0].findings.map((finding: { rule: string }) => finding.rule),
 					["semicolon", "passive-voice"],

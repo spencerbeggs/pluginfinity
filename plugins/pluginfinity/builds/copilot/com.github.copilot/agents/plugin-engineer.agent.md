@@ -35,6 +35,10 @@ agent prompt, or what a hook gives the model. It is not preloaded.
 - Log through the library (`hook_log`, `server_log`, `monitor_log`, `script_log`, or `h.log` in a native hook), never to a file of your own. `PLUGINFINITY_DEBUG=1` is the one debug switch; the logs are `error.log` and `debug.log`.
 - Fail closed (`failClosed: true` on the entry) only for a guard that must not let a call through when it breaks.
 - A matcher on `SessionStart`, `SessionEnd` or `SubagentStop` reaches Copilot only through a hook written on a library: a `script` entry that sources `hook.sh`, or a `binary` entry built on the native library. A plain `command` entry runs for every value there.
+- When you write or change a hook on a tool event, choose its `if` in the same change. Read
+  prefiltering with `if` (the `pluginfinity` skill's `references/hooks.md`) first.
+  The `if` entries are a superset of what the script accepts, and the script keeps its own filter. Set no `if`
+  on a guard that must run. Say in your report how many hook processes a plain `Bash` call starts.
 - Write a `SessionStart` matcher as Claude Code spells it. The build widens `startup` to `startup|new` for Copilot;
   a `hook-matcher-regex` note means a regex it could not widen, so add `new` to it.
 

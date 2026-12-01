@@ -1,5 +1,14 @@
 # Log
 
+## 2026-12-01
+
+* Updated @pluginfinity/engine
+* Updated A build notes what a plugin spends over its listing and preload budgets
+* Updated Build notes also report hook matchers, ignored hook output and omitted monitors
+* Updated The pluginfinity command line
+* Updated pluginfinity companion plugin
+* Updated pluginfinity lint checks the prose of skills and agents against sentence rules, and never fails by default
+
 ## 2026-11-29
 
 * Updated @pluginfinity/core

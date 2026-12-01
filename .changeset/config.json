@@ -23,6 +23,7 @@
 		}
 	],
 	"commit": false,
+	"fixed": [["pluginfinity", "@pluginfinity/cli", "@pluginfinity/engine", "@pluginfinity/ai-plugins"]],
 	"ignore": ["@pluginfinity/dogfood-plugin"],
 	"privatePackages": {
 		"tag": true,

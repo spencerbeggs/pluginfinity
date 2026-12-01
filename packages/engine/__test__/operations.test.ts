@@ -1478,13 +1478,86 @@ describe("build with agents", () => {
 							.map(({ path, kind, name }) => `${path} ${kind} ${name}`);
 					// Claude lists when_to_use after the description; Copilot folds it in as "Also use when: …".
 					assert.deepStrictEqual(over("claude"), [
-						"agents/helper.md preload-over-budget 6001 words in 1 skills (budget 6000)",
-						`skills/alpha/SKILL.md description-long ${description.length + 40} characters (budget 300)`,
+						"agents/helper.md preload-over-budget 6001 words in 1 SKILL.md bodies (budget 6000)",
+						`skills/alpha/SKILL.md description-long ${description.length + 40} characters of description and when_to_use (budget 300)`,
 					]);
 					assert.deepStrictEqual(over("copilot"), [
-						"agents/helper.md preload-over-budget 6001 words in 1 skills (budget 6000)",
-						`skills/alpha/SKILL.md description-long ${description.length + " Also use when: ".length + 40} characters (budget 300)`,
+						"agents/helper.md preload-over-budget 6001 words in 1 SKILL.md bodies (budget 6000)",
+						`skills/alpha/SKILL.md description-long ${description.length + " Also use when: ".length + 40} characters of description with when_to_use folded in (budget 300)`,
 					]);
+				}),
+		);
+
+		it.effect(
+			"a build counts everything it measures, and notes a broken link, an unexpanded skill directory and a user-only preload",
+			() =>
+				Effect.gen(function* () {
+					const agent = [
+						"---",
+						"name: helper",
+						`description: ${"d".repeat(301)}`,
+						"skills:",
+						"  - alpha",
+						"  - quiet",
+						"---",
+						"",
+						"Read [the guide](pluginfinity://skill/alpha/references/guide.md) and [gone](missing.md).",
+						"",
+					].join("\n");
+					const root = yield* agentPlugin({
+						"agents/helper.md": agent,
+						"skills/alpha/SKILL.md":
+							"---\nname: alpha\ndescription: Use when testing.\n---\n\n# Alpha\n\n<!-- pluginfinity:lint-off semicolon -->\n\nRead [the guide](references/guide.md#set-up) and [the rest](references/guide.md#nowhere).\n\n<!-- /pluginfinity:lint-off -->\n",
+						"skills/alpha/references/guide.md":
+							"# Guide\n\n## Set up\n\nRun `bash {{skill_dir}}/scripts/x.sh`, see [back](../SKILL.md#alpha) and [lost](lost.md).\n",
+						"skills/quiet/SKILL.md":
+							"---\nname: quiet\ndescription: Use when asked.\nwhen_to_use: Only by hand.\ndisable-model-invocation: true\n---\n\nBody here.\n",
+					});
+					const builds = yield* build({ selection: nearest(root), targets: [], check: false });
+					const notes = (id: string) =>
+						builds
+							.find((one) => one.target === id)
+							?.notes.filter((note) => !["dropped", "tool-dropped"].includes(note.kind))
+							.map(({ path, kind, name }) => `${path} ${kind} ${name}`);
+					const shared = [
+						"agents/helper.md link-broken missing.md (no such file)",
+						"agents/helper.md agent-description-long 301 characters (budget 300)",
+						"agents/helper.md preload-user-only quiet",
+						"skills/alpha/SKILL.md link-broken references/guide.md#nowhere (no such anchor)",
+						"skills/alpha/references/guide.md link-broken lost.md (no such file)",
+					];
+					// Claude Code expands the directory variable in the body it loads only; Copilot's is a placeholder the model fills anywhere.
+					assert.deepStrictEqual(notes("claude"), [
+						...shared.slice(0, 4),
+						"skills/alpha/references/guide.md skill-dir-unexpanded {{skill_dir}}",
+						...shared.slice(4),
+					]);
+					// A skill the model cannot invoke is not listed, so its folded when_to_use is not noted.
+					assert.deepStrictEqual(notes("copilot"), shared);
+
+					const claude = builds.find((one) => one.target === "claude")?.counts;
+					assert.deepStrictEqual(claude?.listing, { skills: 1, characters: "Use when testing.".length });
+					assert.deepStrictEqual(
+						claude?.skills.map(({ name, listed, listing }) => ({ name, listed, listing })),
+						[
+							{ name: "alpha", listed: true, listing: 17 },
+							{ name: "quiet", listed: false, listing: "Use when asked.".length + "Only by hand.".length },
+						],
+					);
+					const helper = claude?.agents[0];
+					assert.strictEqual(helper?.description, 301);
+					assert.deepStrictEqual(helper?.preload.skills, ["alpha", "quiet"]);
+					assert.strictEqual(
+						helper?.preload.words,
+						(claude?.skills ?? []).reduce((sum, skill) => sum + skill.words, 0),
+					);
+					assert.deepStrictEqual(helper?.linked.pages, ["alpha/references/guide.md"]);
+					assert.isAbove(helper?.linked.words ?? 0, 5);
+
+					// A lint marker speaks to lint, so no build keeps it.
+					const built = yield* read(root, "builds/claude/skills/alpha/SKILL.md");
+					assert.notInclude(built, "pluginfinity:lint-off");
+					assert.include(built, "Read [the guide](references/guide.md#set-up)");
 				}),
 		);
 

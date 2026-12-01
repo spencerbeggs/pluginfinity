@@ -21,6 +21,10 @@ export const buildCommand = (launch: LaunchFacts) =>
 				Flag.withDescription("rebuild in memory, compare with builds/, fail on any difference"),
 			),
 			config: configFlag,
+			report: Flag.Boolean("report").pipe(
+				Flag.withDefault(false),
+				Flag.withDescription("print every count beside its budget under each target, not only the ones over"),
+			),
 		},
 		(input) =>
 			Effect.gen(function* () {
@@ -28,7 +32,7 @@ export const buildCommand = (launch: LaunchFacts) =>
 				const builds = yield* build({ selection, targets: input.target, check: input.check });
 				const audience = yield* Audience;
 				if (audience.kind === "human") {
-					for (const line of buildLines(builds, input.check)) yield* Console.log(line);
+					for (const line of buildLines(builds, input.check, input.report)) yield* Console.log(line);
 				} else {
 					const distribution = yield* CurrentDistribution;
 					yield* Console.log(

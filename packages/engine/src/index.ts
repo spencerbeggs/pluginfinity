@@ -14,8 +14,8 @@ export type { RenderedAgent, SourceAgent } from "./agents.js";
 export { readAgents, renderAgent } from "./agents.js";
 export type { HostBlockProblem } from "./body.js";
 export { applyHostBlocks } from "./body.js";
-export type { AgentBudget, SkillBudget } from "./budget.js";
-export { BUDGET, budgetNotes, wordCount } from "./budget.js";
+export type { AgentBudget, BuildCounts, SkillBudget } from "./budget.js";
+export { BUDGET, budgetNotes, buildCounts, wordCount } from "./budget.js";
 export { CONFIG_FILE_NAMES, ConfigDiscovery } from "./discovery.js";
 export type { DoctorInput } from "./doctor.js";
 export {
@@ -44,6 +44,7 @@ export {
 export type { BuildError, ConfigError } from "./errors.js";
 export {
 	BuildStale,
+	ChangesUnknown,
 	ComponentInvalid,
 	ComponentsInvalid,
 	ConfigAmbiguous,
@@ -117,7 +118,7 @@ export type { BuildNote, BuildNoteKind } from "./notes.js";
 export { BUILD_NOTE_KINDS } from "./notes.js";
 export type { BuildInput, PlanError, TargetBuild, TargetValidation, ValidateInput } from "./operations.js";
 export { build, validate } from "./operations.js";
-export type { ProseFinding, ProseReport, ProseRule } from "./prose.js";
+export type { ProseFinding, ProseOptions, ProseReport, ProseRule } from "./prose.js";
 export { PROSE_RULES, PROSE_SENTENCE_MAX, lintProse } from "./prose.js";
 export type { ConfigSelection, PreparedPlugin } from "./selection.js";
 export { preparePlugins, selectConfigPaths } from "./selection.js";

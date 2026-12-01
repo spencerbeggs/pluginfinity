@@ -194,6 +194,10 @@ Besides the three above, a build can list these kinds, in this order within a fi
   native library applies it only when the hooks were built with `addHooks(.{ .regex = true })`.
 - `hook-field-dropped`: a hook entry sets `if`, `statusMessage`, `async`, `asyncRewake` or `shell`, which
   Copilot's hooks file has no place for.
+- `skill-dir-unexpanded`: a skill directory token in a `.md` file of a skill other than `SKILL.md`, where Claude
+  Code expands nothing.
+- `link-broken`: a relative link or an anchor that leads nowhere in that host's build.
+- the budget notes, which [plugin structure](structure.md#the-budgets) lists.
 
 A value the host's table drops is not reported, since the host does the same without it: `model: inherit`
 on Copilot is the one today. See [the findings](findings.md) for the kinds and the JSON form.

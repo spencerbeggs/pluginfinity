@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # trigger-harness.sh: run should-trigger and should-not-trigger queries against
-# a client several times each and print how often the skill fired.
+# a client several times each and print how often the skill fired, or how
+# often the client delegated to the agent.
 #
 # Two functions are client-specific: run_client, which runs one query and
 # writes a transcript, and check_triggered, which reads one. As shipped both
@@ -10,9 +11,9 @@ set -euo pipefail
 
 usage() {
 	cat <<'USAGE'
-Usage: trigger-harness.sh --skill NAME --positives FILE --negatives FILE
-                          --transcript-dir DIR [--runs N] [--plugin-dir DIR]
-                          [--max-turns N] [--dry-run]
+Usage: trigger-harness.sh (--skill NAME | --agent NAME) --positives FILE
+                          --negatives FILE --transcript-dir DIR [--runs N]
+                          [--plugin-dir DIR] [--max-turns N] [--dry-run]
 
 Runs every query in --positives and --negatives, --runs times each, in a fresh
 `claude -p` process, and prints one JSON line per query on stdout:
@@ -24,6 +25,9 @@ starting with # are skipped.
 
 Options:
   --skill NAME          The skill under test, without the plugin prefix.
+  --agent NAME          The agent under test, without the plugin prefix. A
+                        query triggers it when the client delegates to it.
+                        Give --skill or --agent, not both.
   --positives FILE      Queries that should trigger it, one per line.
   --negatives FILE      Queries that should not, one per line.
   --transcript-dir DIR  Where each run's transcript is written. Kept afterwards.
@@ -47,7 +51,8 @@ Exit codes:
 
 Before trusting a rate, run one query you know should trigger the skill and
 confirm it reports a rate above 0. All zeroes can mean the skill never fires,
-or that check_triggered does not match this client's transcript.
+or that check_triggered (check_delegated for --agent) does not match this
+client's transcript.
 USAGE
 }
 
@@ -60,7 +65,7 @@ die() {
 require_value() {
 	[ "$2" -ge 2 ] || die "$1 requires a value. Run with --help for usage."
 	case "$3" in
-	--skill | --positives | --negatives | --runs | --transcript-dir | --plugin-dir | --max-turns | --dry-run | -h | --help)
+	--skill | --agent | --positives | --negatives | --runs | --transcript-dir | --plugin-dir | --max-turns | --dry-run | -h | --help)
 		die "$1 requires a value but got the flag '$3'. Run with --help for usage."
 		;;
 	esac
@@ -91,10 +96,26 @@ check_triggered() {
 		| length > 0' "$transcript" >/dev/null 2>&1
 }
 
-SKILL="" POSITIVES="" NEGATIVES="" RUNS=3 TRANSCRIPT_DIR="" PLUGIN_DIR="" MAX_TURNS=3 DRYRUN=0
+# Client-specific: did the client delegate to the agent in this transcript?
+# $1 = agent name, $2 = transcript path. Returns 0 when it did.
+# Claude Code delegates through an Agent tool call, named Task in older
+# releases, whose input names the agent in subagent_type, as `<agent>` or
+# `<plugin>:<agent>`.
+check_delegated() {
+	local agent="$1" transcript="$2"
+	[ -s "$transcript" ] || return 1
+	jq -e -s --arg agent "$agent" '
+		[.[] | select(type == "object" and .type == "assistant") | .message.content[]?
+		 | select(.type == "tool_use" and (.name == "Agent" or .name == "Task"))
+		 | (.input.subagent_type // "") | select(. == $agent or endswith(":" + $agent))]
+		| length > 0' "$transcript" >/dev/null 2>&1
+}
+
+SKILL="" AGENT="" POSITIVES="" NEGATIVES="" RUNS=3 TRANSCRIPT_DIR="" PLUGIN_DIR="" MAX_TURNS=3 DRYRUN=0
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--skill) require_value --skill "$#" "${2-}"; SKILL="$2"; shift 2 ;;
+	--agent) require_value --agent "$#" "${2-}"; AGENT="$2"; shift 2 ;;
 	--positives) require_value --positives "$#" "${2-}"; POSITIVES="$2"; shift 2 ;;
 	--negatives) require_value --negatives "$#" "${2-}"; NEGATIVES="$2"; shift 2 ;;
 	--runs) require_value --runs "$#" "${2-}"; RUNS="$2"; shift 2 ;;
@@ -113,8 +134,10 @@ positive_int() {
 }
 
 command -v jq >/dev/null 2>&1 || die "jq is required but was not found on PATH."
-[ -n "$SKILL" ] || die "--skill is required. Run with --help for usage."
+[ -n "$SKILL" ] || [ -n "$AGENT" ] || die "--skill or --agent is required. Run with --help for usage."
+[ -z "$SKILL" ] || [ -z "$AGENT" ] || die "Give --skill or --agent, not both. Run with --help for usage."
 case "$SKILL" in *:*) die "--skill takes the skill's own name, without the plugin prefix. Received: \"$SKILL\"" ;; esac
+case "$AGENT" in *:*) die "--agent takes the agent's own name, without the plugin prefix. Received: \"$AGENT\"" ;; esac
 [ -n "$POSITIVES" ] && [ -f "$POSITIVES" ] || die "--positives must name an existing file."
 [ -n "$NEGATIVES" ] && [ -f "$NEGATIVES" ] || die "--negatives must name an existing file."
 positive_int --runs "$RUNS"
@@ -145,7 +168,9 @@ run_set() {
 				printf 'Error: the client failed and wrote no transcript. See %s.err\n' "$transcript" >&2
 				exit 3
 			fi
-			if check_triggered "$SKILL" "$transcript"; then
+			if [ -n "$AGENT" ]; then
+				if check_delegated "$AGENT" "$transcript"; then triggered=$((triggered + 1)); fi
+			elif check_triggered "$SKILL" "$transcript"; then
 				triggered=$((triggered + 1))
 			fi
 		done

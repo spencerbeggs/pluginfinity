@@ -25,6 +25,10 @@ export const lintCommand = (launch: LaunchFacts) =>
 				Flag.optional,
 				Flag.withDescription("exit 1 when there are more findings than this; advisories are never counted"),
 			),
+			changed: Flag.Boolean("changed").pipe(
+				Flag.withDefault(false),
+				Flag.withDescription("check only the files git reports as changed or untracked"),
+			),
 			advisory: Flag.Boolean("advisory").pipe(
 				Flag.withDefault(false),
 				Flag.withDescription("list advisory findings too, not only their count"),
@@ -33,7 +37,7 @@ export const lintCommand = (launch: LaunchFacts) =>
 		(input) =>
 			Effect.gen(function* () {
 				const selection = yield* toSelection(launch, input);
-				const files = yield* lint({ selection });
+				const files = yield* lint({ selection, changed: input.changed });
 				const totals = lintTotals(files);
 				const over = Option.isSome(input.max) && totals.findings > input.max.value;
 				const audience = yield* Audience;

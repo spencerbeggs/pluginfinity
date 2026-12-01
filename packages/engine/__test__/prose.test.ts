@@ -20,13 +20,14 @@ describe("lintProse", () => {
 				line: 3,
 				column: 14,
 				match: ";",
+				text: "Run the build; read the notes.",
 				message: "Write two sentences instead of joining them with a semicolon.",
 			},
 		]);
 	});
 
 	it("adds the line offset of the text it was given", () => {
-		assert.strictEqual(lintProse("One; two.\n", 6).findings[0]?.line, 7);
+		assert.strictEqual(lintProse("One; two.\n", { lineOffset: 6 }).findings[0]?.line, 7);
 	});
 
 	it("reports a sentence over the word limit, at the sentence's start", () => {
@@ -127,5 +128,81 @@ describe("lintProse", () => {
 
 	it("does not call a modal perfect a present perfect, or a short joined sentence joined", () => {
 		assert.deepStrictEqual(rules("The call may have failed. Build it, and read the notes.\n"), []);
+	});
+
+	it("gives each finding the sentence it is in, as the source writes it", () => {
+		const report = lintProse("Short one. Run `build`; then **read**\nthe [notes](a.md). Short two.\n");
+		assert.deepStrictEqual(
+			report.findings.map(({ rule, text }) => ({ rule, text })),
+			[{ rule: "semicolon", text: "Run `build`; then **read** the [notes](a.md)." }],
+		);
+		const rotated = lintProse("Check the build. Then verify the notes.\n");
+		assert.strictEqual(rotated.findings[0]?.text, "Then verify the notes.");
+	});
+
+	it("reports nothing between lint markers, for the rules they name or for every rule", () => {
+		const table = ["| A | B |", "| - | - |", "| one; two | three |", ""];
+		const named = lintProse(
+			[
+				"<!-- pluginfinity:lint-off semicolon -->",
+				"",
+				...table,
+				"<!-- /pluginfinity:lint-off -->",
+				"",
+				"After; it.",
+				"",
+			].join("\n"),
+		);
+		assert.deepStrictEqual(
+			named.findings.map(({ rule, line }) => ({ rule, line })),
+			[{ rule: "semicolon", line: 9 }],
+		);
+		const other = lintProse(["<!-- pluginfinity:lint-off long-sentence -->", "", "One; two.", ""].join("\n"));
+		assert.deepStrictEqual(
+			other.findings.map((finding) => finding.rule),
+			["semicolon"],
+		);
+		const every = lintProse(["<!-- pluginfinity:lint-off -->", "", "One; two.", "", `${words(40)}.`, ""].join("\n"));
+		assert.deepStrictEqual(every.findings, []);
+		// The words are still counted: a marker hides findings, not prose.
+		assert.strictEqual(every.words, 42);
+	});
+
+	it("a verb inside a span that turns synonym-rotation off is not a use of it", () => {
+		const markdown = [
+			"Check the build.",
+			"",
+			"<!-- pluginfinity:lint-off synonym-rotation -->",
+			"",
+			"| Schema checks | verify |",
+			"| - | - |",
+			"",
+			"<!-- /pluginfinity:lint-off -->",
+			"",
+			"Then verify it.",
+			"",
+		].join("\n");
+		assert.deepStrictEqual(
+			lintProse(markdown).findings.map(({ rule, match, line }) => ({ rule, match, line })),
+			[{ rule: "synonym-rotation", match: "verify", line: 10 }],
+		);
+	});
+
+	it("reports what a page kept from the skill it was merged from, on a page only", () => {
+		const markdown = "# Caching\n\nLoad this skill first. That skill has more.\n\n## Related skills\n\n- One\n";
+		assert.deepStrictEqual(rules(markdown), []);
+		assert.deepStrictEqual(
+			lintProse(markdown, { page: true }).findings.map(({ rule, level, match, line }) => ({
+				rule,
+				level,
+				match,
+				line,
+			})),
+			[
+				{ rule: "merge-leftover", level: "advisory", match: "this skill", line: 3 },
+				{ rule: "merge-leftover", level: "advisory", match: "That skill", line: 3 },
+				{ rule: "merge-leftover", level: "finding", match: "Related skills", line: 5 },
+			],
+		);
 	});
 });

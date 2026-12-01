@@ -21,12 +21,15 @@ sources:
   - id: monitors
     resource: ../../packages/engine/src/monitors.ts
     title: Where monitor-omitted notes are raised
+  - id: links
+    resource: ../../packages/engine/src/links.ts
+    title: brokenLinks, the check behind link-broken
 generated:
   by: okfit/claude-code
-  at: 2026-10-07T06:53:05Z
+  at: 2026-12-01T04:57:03Z
 x-okfit-integrity:
   generated:
-    body: 79f886c6652b39f0
+    body: 83193de30129d463
   verified:
     by: human:spencer
     at: 2026-11-25T21:38:15Z
@@ -59,9 +62,11 @@ Everything in the earlier decision still holds: a note is `{target, path, kind, 
 - Authors see matcher moves and ignored output on the first build for each host.
 - `hook-output-ignored` can miss a helper called through a variable or a sourced file, so a clean build is not proof that every output lands.
 - Four more kinds followed with [session env](session-env-is-declared-and-resolved-once.md): `env-shell-unsupported`, `env-wait-timeout`, `hook-matcher-widened` and `hook-matcher-regex`, so the kinds are now eleven.
+- Two more kinds report what a built file says, not what a host dropped: `skill-dir-unexpanded`, a skill directory token in a `.md` file of a skill other than `SKILL.md` on a host that spells the directory as a variable it expands only in the body it loads, and `link-broken`, a relative link or an anchor in a built skill or agent file that leads nowhere in the build.[^links] They are notes and not failures because every plugin built before them may hold one, and an anchor's slug is GitHub's rule, which a host is not bound to. A `pluginfinity://` link that does not resolve still fails the build.
 - Both the `build` and `validate` human lines and their JSON `notes` arrays carry the new kinds, with no change to exit codes.
 
 [^design]: the round-1 plan and rulings of the implementing agent session, 2026-10-06
 [^notes]: `../../packages/engine/src/notes.ts`
 [^hook-output]: `../../packages/engine/src/hook-output.ts`
 [^monitors]: `../../packages/engine/src/monitors.ts`
+[^links]: `../../packages/engine/src/links.ts`

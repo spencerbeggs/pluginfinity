@@ -288,6 +288,42 @@ const links = (line: string, ctx: TokenContext, problems: Array<string>): string
 };
 
 /**
+ * Each skill directory token a text holds, as written and once: `{{skill_dir}}`
+ * or `{{skill_dir <skill>}}`. An escaped `\{{` is text and is left out.
+ *
+ * @internal
+ */
+export const skillDirTokens = (text: string): ReadonlyArray<string> => {
+	const found = new Set<string>();
+	for (const match of text.matchAll(/(\\?)\{\{\s*skill_dir\b[^{}\n]*\}\}/g)) {
+		if (match[1] === "") found.add(match[0].replace(/\s+/g, " "));
+	}
+	return [...found];
+};
+
+/**
+ * The skill files a text links to with `pluginfinity://skill/<skill>/<path>`
+ * outside fenced code, each as `<skill>/<path>` and once, in the order met. A
+ * link to a skill itself names no file and is left out.
+ *
+ * @internal
+ */
+export const linkedSkillPages = (text: string): ReadonlyArray<string> => {
+	const lines = text.split("\n");
+	const fenced = fencedLines(lines);
+	const pages = new Set<string>();
+	lines.forEach((line, index) => {
+		if (fenced[index] === true) return;
+		for (const match of line.matchAll(LINK)) {
+			const [kind, name = "", ...rest] = (match[3] ?? "").split("#")[0]?.split("/") ?? [];
+			const file = rest.join("/").replace(/\/+$/, "");
+			if (kind === "skill" && name !== "" && file !== "") pages.add(`${name}/${file}`);
+		}
+	});
+	return [...pages];
+};
+
+/**
  * Render a markdown body's tokens and `pluginfinity://` links for one target,
  * or report every one it cannot render.
  *

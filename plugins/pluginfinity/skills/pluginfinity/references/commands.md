@@ -4,6 +4,7 @@
 | :-- | :-- |
 | `pluginfinity build` | Writes `builds/<target>/`, touching only files that differ |
 | `pluginfinity build --check` | Writes nothing. Fails when `builds/` differs from a fresh build |
+| `pluginfinity build --report` | Also prints every count beside its budget: the listing, each skill and each agent |
 | `pluginfinity validate` | Requires current builds, then runs each host's own check |
 | `pluginfinity doctor` | Reports the runtime, the host CLIs and the config |
 | `pluginfinity lint` | Checks the prose of skills and agents against the sentence rules |
@@ -18,10 +19,16 @@ Run `build` after every source change and commit `builds/` with it.
 
 ## `pluginfinity lint`
 
-It checks for long sentences, semicolons and a second verb for one action.
+It checks for long sentences, semicolons, a second verb for one action, and what a page kept from the skill it
+was merged from.
 
 - It exits 0, unless `--max <n>` is set and there are more findings than `<n>`.
 - `--advisory` lists the weaker findings. Without it, the command prints only their count.
+- `--changed` checks only the files that git reports as changed or untracked. Outside a git repository it
+  exits 1.
+- Under an agent, each finding carries its sentence as `text`, and each file its `density`: findings for each
+  1,000 words.
+- A rule reports nothing between `<!-- pluginfinity:lint-off <rule> -->` and `<!-- /pluginfinity:lint-off -->`.
 - The rules, and where they apply, are in the `persuasion` skill's
   [one fact to a sentence](pluginfinity://skill/persuasion/references/sentences.md).
 
@@ -56,7 +63,12 @@ first. A note reports one of these:
 - a matcher that the build leaves to the hook library at run time, or rewrites
 - a hook helper whose output the host ignores
 - what session env cannot do on the host
+- a skill directory token in a file where the host expands nothing
+- a relative link or an anchor that leads nowhere in the build
 - a budget the plugin is over
+
+`--report` on `build` or `validate` adds one `=` line for the listing, for each skill and for each agent, with
+every count beside its budget. An agent or CI always gets them, as `counts` on each target.
 
 Each kind, with its cause and its fix, is in [the findings](findings.md#notes-are-not-findings).
 

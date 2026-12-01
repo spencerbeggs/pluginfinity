@@ -17,6 +17,10 @@ export const validateCommand = (launch: LaunchFacts) =>
 			target: targetFlag,
 			all: allFlag,
 			config: configFlag,
+			report: Flag.Boolean("report").pipe(
+				Flag.withDefault(false),
+				Flag.withDescription("print every count beside its budget under each target, not only the ones over"),
+			),
 			noHost: Flag.Boolean("no-host").pipe(Flag.withDefault(false), Flag.withDescription("skip the host CLIs")),
 		},
 		(input) =>
@@ -25,7 +29,7 @@ export const validateCommand = (launch: LaunchFacts) =>
 				const validations = yield* validate({ selection, targets: input.target, skipHosts: input.noHost });
 				const audience = yield* Audience;
 				if (audience.kind === "human") {
-					for (const line of validateLines(validations)) yield* Console.log(line);
+					for (const line of validateLines(validations, input.report)) yield* Console.log(line);
 				} else {
 					const distribution = yield* CurrentDistribution;
 					yield* Console.log(

@@ -17,6 +17,12 @@ sources:
   - id: lint
     resource: ../../packages/engine/src/lint.ts
     title: The lint operation
+  - id: body
+    resource: ../../packages/engine/src/body.ts
+    title: mapHostBlocks, which drops lint marker lines from a build
+  - id: issue-143
+    resource: https://github.com/spencerbeggs/pluginfinity/issues/143
+    title: Findings from the effected plugin's router restructure
   - id: command
     resource: ../../packages/cli/src/commands/lint.ts
     title: The lint command
@@ -28,13 +34,13 @@ sources:
     title: The sentence rules the companion ships
 generated:
   by: okfit/claude-code
-  at: 2026-11-29T20:13:58Z
+  at: 2026-12-01T04:57:03Z
 verified:
   - by: human:spencer
     at: 2026-11-29T20:13:58Z
 x-okfit-integrity:
   generated:
-    body: 79ed904ee918efbb
+    body: 7505e41707b0d083
   verified:
     by: human:spencer
     at: 2026-11-29T20:13:58Z
@@ -57,6 +63,10 @@ The upstream linter is 3,400 lines of Python, about half of which hides Markdown
 - **It parses the Markdown** with `@effected/markdown` and checks only the text of paragraphs, headings and table cells. Code, HTML, images and link destinations are never prose, and a body token counts as one word.[^prose]
 - **Three rules are findings**, each something that can be pointed at: `semicolon`, `long-sentence` (over 25 words) and `synonym-rotation` (a second verb for one action in a file).
 - **Three are advisories**, each a pattern that is sometimes wrong: `joined-clauses`, `passive-voice` and `present-perfect`.
+- **One is both.** `merge-leftover` is checked only in a skill's pages, not in a `SKILL.md` or an agent. A `Related skills` heading is a finding. "This skill" or "that skill" is an advisory: all five in the companion's own pages were correct.
+- **A marker turns rules off.** Between `<!-- pluginfinity:lint-off [rule…] -->` and `<!-- /pluginfinity:lint-off -->`, each on a line of its own, the named rules report nothing, or every rule when none is named. An unclosed marker runs to the end of the file. A build drops the marker lines, as it drops host block markers.[^body]
+- **A finding carries its sentence** as `text`, cut from the source, and a file its `density`: findings for each 1,000 words.
+- **`--changed` checks only the files git reports** as differing from `HEAD` or untracked, and fails with `ChangesUnknown` when git cannot say. The engine already runs host CLIs through `@effected/commands`, so git needs no new dependency.
 - **It exits 0 whatever it finds.** `--max <n>` exits 1 when there are more than `n` findings; advisories are never counted. `--advisory` lists them for people. Agents and CI get one JSON object with the totals and every finding.
 - **The rules an author needs** are a reference of the companion's `persuasion` skill, written in this project's words with attribution. ASD's dictionary is not reproduced.[^sentences]
 
@@ -69,6 +79,8 @@ The engine takes `@effected/markdown` as an exactly pinned dependency, inside [t
 - **Build notes.** The companion alone has about 500 findings; under each target they would bury the [budget notes](plugin-budgets.md).
 - **Failing by default.** Every existing plugin has findings, and the measurement does not support treating each one as a defect.
 - **Linting the built files.** Lines would not match the source, and each host's copy would be reported separately.
+- **Exempting table cells.** The companion's tables hold sentences, and a cell that joins two facts is misread like any other. A table of data is the author's to mark off.[^issue-143]
+- **A suppression per line.** An HTML comment cannot sit between two rows of a table, so a marker pair around a block covers a line and a table alike.
 - **Making passive voice a finding.** A pattern cannot tell a passive from "is required", and the measurement showed no gain from the voice alone.
 
 ## Consequences
@@ -83,5 +95,7 @@ The engine takes `@effected/markdown` as an exactly pinned dependency, inside [t
 [^upstream-skill]: <https://github.com/danyuchn/asd-ste100-skill>
 [^prose]: `../../packages/engine/src/prose.ts`
 [^lint]: `../../packages/engine/src/lint.ts`
+[^body]: `../../packages/engine/src/body.ts`
+[^issue-143]: <https://github.com/spencerbeggs/pluginfinity/issues/143>
 [^command]: `../../packages/cli/src/commands/lint.ts`
 [^sentences]: `../../plugins/pluginfinity/skills/persuasion/references/sentences.md`

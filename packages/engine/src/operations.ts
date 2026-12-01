@@ -9,8 +9,8 @@ import type { ChildProcessSpawner } from "effect/process";
 import { ChildProcess } from "effect/process";
 import type { SourceAgent } from "./agents.js";
 import { readAgents, renderAgent } from "./agents.js";
-import type { AgentBudget, SkillBudget } from "./budget.js";
-import { budgetNotes } from "./budget.js";
+import type { AgentBudget, BuildCounts, SkillBudget } from "./budget.js";
+import { budgetNotes, buildCounts, wordCount } from "./budget.js";
 import { isJunk } from "./component.js";
 import type { EmitPlan, EmittedFile } from "./emit.js";
 import { applyEmit, planEmit } from "./emit.js";
@@ -46,6 +46,7 @@ import {
 } from "./hooks.js";
 import { LIB_DIR, libFiles } from "./lib-files.js";
 import { LIB_VERSION } from "./lib-version.generated.js";
+import { brokenLinks } from "./links.js";
 import type { LoadedConfig } from "./loader.js";
 import { pluginName, renderManifest, serializeManifest } from "./manifest.js";
 import { renderMonitors, targetMonitors } from "./monitors.js";
@@ -99,6 +100,8 @@ export interface TargetBuild {
 	readonly plan: EmitPlan;
 	/** What the target dropped, degraded or omitted, sorted by path (the config last), then kind, then name. */
 	readonly notes: ReadonlyArray<BuildNote>;
+	/** What the build spends on this target, over budget or under it. */
+	readonly counts: BuildCounts;
 }
 
 /**
@@ -114,6 +117,8 @@ export interface TargetValidation {
 	readonly host: "passed" | "skipped";
 	/** The same notes `build` reports for the target. */
 	readonly notes: ReadonlyArray<BuildNote>;
+	/** The same counts `build` reports for the target. */
+	readonly counts: BuildCounts;
 }
 
 const PackageVersion = Schema.fromJsonString(Schema.Struct({ version: Schema.String }));
@@ -741,10 +746,18 @@ const planPlugin = (
 			const tokens = tokenContext(target, id, config.config, skills, agents);
 			const skillBudgets: Array<SkillBudget> = [];
 			const agentBudgets: Array<AgentBudget> = [];
+			// Each built markdown file of a skill or an agent, with the source path a note about it names.
+			const pages: Array<{ readonly built: string; readonly source: string }> = [];
 			for (const skill of skills) {
 				const skillRender = yield* collect(renderSkill(target, id, skill, KNOWN_TARGET_IDS, tokens));
 				if (skillRender === undefined) continue;
 				generated.push(...skillRender.files);
+				const prefix = `${target.skills.dir}/${skill.name}/`;
+				for (const file of skillRender.files) {
+					if (file.path.endsWith(".md")) {
+						pages.push({ built: file.path, source: `skills/${skill.name}/${file.path.slice(prefix.length)}` });
+					}
+				}
 				notes.push(...skillRender.notes);
 				skillBudgets.push(skillRender.budget);
 			}
@@ -752,6 +765,7 @@ const planPlugin = (
 				const agentRender = yield* collect(renderAgent(target, id, agent, KNOWN_TARGET_IDS, tokens));
 				if (agentRender === undefined) continue;
 				generated.push(agentRender.file);
+				pages.push({ built: agentRender.file.path, source: `agents/${agent.name}.md` });
 				notes.push(...agentRender.notes);
 				agentBudgets.push(agentRender.budget);
 			}
@@ -803,6 +817,33 @@ const planPlugin = (
 			}
 
 			const files = [...generated, ...copied];
+			const built = new Map(files.map((file) => [file.path, file.content]));
+			const textOf = (file: string): string | null | undefined => {
+				const content = built.get(file);
+				if (content === undefined || typeof content === "string") return content;
+				return file.toLowerCase().endsWith(".md") ? new TextDecoder().decode(content) : null;
+			};
+			const isDirectory = (dir: string): boolean => files.some((file) => file.path.startsWith(`${dir}/`));
+			const bodyRoot = typeof target.pluginRoot.body === "string" ? target.pluginRoot.body : undefined;
+			for (const page of pages) {
+				const text = textOf(page.built);
+				if (typeof text !== "string") continue;
+				for (const link of brokenLinks(page.built, text, textOf, isDirectory, bodyRoot)) {
+					notes.push({
+						target: id,
+						path: page.source,
+						kind: "link-broken",
+						name: `${link.destination} (no such ${link.missing})`,
+					});
+				}
+			}
+			const pageWords = new Map<string, number>();
+			for (const agent of agentBudgets) {
+				for (const page of agent.pages) {
+					const text = textOf(`${target.skills.dir}/${page}`);
+					if (typeof text === "string") pageWords.set(page, wordCount(text));
+				}
+			}
 			const out = path.join(config.root, "builds", id);
 			const plan = yield* planEmit(out, files);
 			planned.push({
@@ -811,6 +852,7 @@ const planPlugin = (
 				out,
 				plan,
 				notes: sortNotes(notes),
+				counts: buildCounts(skillBudgets, agentBudgets, pageWords),
 				files,
 				name: String(manifest.name),
 				version,
@@ -848,7 +890,9 @@ export const build = (
 			const planned = yield* planPlugin(prepared);
 			if (input.check) yield* requireClean(prepared.config.path, planned);
 			else for (const target of planned) yield* applyEmit(target.out, target.files, target.plan);
-			for (const { config, target, out, plan, notes } of planned) builds.push({ config, target, out, plan, notes });
+			for (const { config, target, out, plan, notes, counts } of planned) {
+				builds.push({ config, target, out, plan, notes, counts });
+			}
 		}
 		return builds;
 	});
@@ -942,6 +986,7 @@ export const validate = (
 					out: target.out,
 					host: input.skipHosts ? "skipped" : "passed",
 					notes: target.notes,
+					counts: target.counts,
 				});
 			}
 		}
