@@ -1,10 +1,11 @@
 import { Schema } from "effect";
-import { CLAUDE_HOOK_EVENTS } from "../hooks.js";
 import { HOOK_IO } from "./events.js";
+import { CLAUDE_HOOK_EVENTS } from "./hook-events.js";
 import { TOOL_INPUTS } from "./tool-inputs.js";
 
 export type { HookIo } from "./events.js";
 export { HOOK_IO } from "./events.js";
+export { CLAUDE_HOOK_EVENTS, ClaudeHookEvent } from "./hook-events.js";
 export { TOOL_INPUTS } from "./tool-inputs.js";
 export { hookEventsZig } from "./zig.js";
 

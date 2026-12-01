@@ -49,6 +49,7 @@
 		"@pluginfinity/cli": "workspace:*",
 		"@pluginfinity/core": "workspace:*",
 		"@pluginfinity/engine": "workspace:*",
+		"@pluginfinity/hooks": "workspace:*",
 		"@pluginfinity/targets": "workspace:*",
 		"effect": "catalog:effected:exact",
 		"jiti": "^2.6.1"

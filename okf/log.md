@@ -8,6 +8,9 @@
 * Updated The pluginfinity command line
 * Updated pluginfinity companion plugin
 * Updated pluginfinity lint checks the prose of skills and agents against sentence rules, and never fails by default
+* Updated @pluginfinity/core
+* Added @pluginfinity/hooks
+* Updated pluginfinity_hooks, the Zig hook library
 
 ## 2026-11-29
 

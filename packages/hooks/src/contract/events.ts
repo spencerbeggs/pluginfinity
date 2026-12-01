@@ -1,5 +1,4 @@
 import { Schema } from "effect";
-import type { ClaudeHookEvent } from "../hooks.js";
 import {
 	PermissionUpdate,
 	additionalContext,
@@ -20,6 +19,7 @@ import {
 	toolName,
 	toolUseId,
 } from "./build.js";
+import type { ClaudeHookEvent } from "./hook-events.js";
 
 // Claude Code's hook events, each as the JSON it sends a hook and the JSON it
 // reads back. Written from https://code.claude.com/docs/en/hooks.md as read on

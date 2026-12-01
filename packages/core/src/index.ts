@@ -27,8 +27,6 @@ export {
 	SKILL_FIELDS,
 	SkillFrontmatter,
 } from "./frontmatter.js";
-export type { HookIo, HookSchemaFile } from "./hook-io/index.js";
-export { HOOK_IO, TOOL_INPUTS, hookEventsZig, hookSchemaFiles } from "./hook-io/index.js";
 export type { HookHandler, HooksFields } from "./hooks.js";
 export {
 	AgentHook,

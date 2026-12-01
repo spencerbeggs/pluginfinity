@@ -27,8 +27,10 @@
 	},
 	"scripts": {
 		"build": "effected package build",
-		"hook-io:zig": "tsx scripts/write-hook-zig.ts ../../zig/src/events.zig",
 		"types:check": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@pluginfinity/hooks": "workspace:*"
 	},
 	"devDependencies": {
 		"@effect/vitest": "catalog:effected",

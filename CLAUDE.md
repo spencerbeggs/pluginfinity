@@ -14,6 +14,7 @@ pluginfinity is a CLI that builds one host-neutral agent-plugin source into ever
 - Carrier package → `okf/modules/pluginfinity.md` — Load when: working under `packages/pluginfinity/`, or `pnpm exec pluginfinity` fails in a plugin workspace.
 - CLI front end → `okf/modules/cli.md` — Load when: working under `packages/cli/`.
 - Engine → `okf/modules/engine.md` — Load when: working under `packages/engine/`.
+- Hook contract and hook builder → `okf/modules/hooks.md` — Load when: working under `packages/hooks/`, or changing a hook event's input or output shape.
 - Targets → `okf/modules/targets.md` — Load when: working under `packages/targets/`.
 - Core → `okf/modules/core.md` — Load when: working under `packages/core/`.
 - Zig hook library → `okf/modules/zig-hooks.md` — Load when: working under `zig/`, or on the root `build.zig` or `build.zig.zon`.

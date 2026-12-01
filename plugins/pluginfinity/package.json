@@ -7,7 +7,7 @@
 	"type": "module",
 	"scripts": {
 		"build": "pnpm run schemas && pluginfinity build",
-		"schemas": "tsx ../../packages/core/scripts/write-hook-schemas.ts skills/hooks/references/schemas",
+		"schemas": "tsx ../../packages/hooks/scripts/write-hook-schemas.ts skills/hooks/references/schemas",
 		"types:check": "tsc --noEmit",
 		"validate": "pluginfinity validate"
 	},
