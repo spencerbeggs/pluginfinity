@@ -1,5 +1,15 @@
 # @pluginfinity/cli
 
+## 0.7.0
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @pluginfinity/core | dependency | updated | 0.4.0 | 0.5.0 |
+| @pluginfinity/engine | dependency | updated | 0.6.0 | 0.7.0 |
+| @pluginfinity/targets | dependency | updated | 0.5.0 | 0.5.1 |
+
 ## 0.6.0
 
 ### Features
