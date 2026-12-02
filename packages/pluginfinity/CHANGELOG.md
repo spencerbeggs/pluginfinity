@@ -1,5 +1,18 @@
 # pluginfinity
 
+## 0.7.1
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @effected/glob | dependency | updated | 0.23.1 | 0.23.2 |
+| @pluginfinity/cli | dependency | updated | 0.7.0 | 0.7.1 |
+| @pluginfinity/core | dependency | updated | 0.5.0 | 0.5.1 |
+| @pluginfinity/engine | dependency | updated | 0.7.0 | 0.7.1 |
+| @pluginfinity/hooks | dependency | updated | 0.7.0 | 0.7.1 |
+| @pluginfinity/targets | dependency | updated | 0.5.1 | 0.5.2 |
+
 ## 0.7.0
 
 ### Features

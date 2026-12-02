@@ -1,5 +1,13 @@
 # @pluginfinity/targets
 
+## 0.5.2
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @pluginfinity/core | dependency | updated | 0.5.0 | 0.5.1 |
+
 ## 0.5.1
 
 ### Dependencies
