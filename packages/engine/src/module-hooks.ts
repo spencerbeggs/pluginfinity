@@ -5,6 +5,7 @@ import { matcherApplies } from "@pluginfinity/hooks/contract";
 import { Config, Effect, FileSystem, Option, Path, Schema } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 import { ChildProcess } from "effect/process";
+import { hasNonWhitespace } from "effect/String";
 import { rolldown } from "rolldown";
 import { ModuleHookInvalid } from "./errors.js";
 import { bundledPath } from "./hooks.js";
@@ -161,10 +162,7 @@ export const bundleModuleHook = (
 				},
 			).pipe(Effect.mapError((error) => invalid("load-failed", error.message)));
 			if (ran.exitCode !== 0) {
-				const why = ran.stderr
-					.trim()
-					.split("\n")
-					.filter((line) => line.trim() !== "");
+				const why = ran.stderr.trim().split("\n").filter(hasNonWhitespace);
 				return yield* invalid(
 					"load-failed",
 					why.find((line) => /Error|error:/.test(line)) ?? why[0] ?? `exit ${ran.exitCode}`,

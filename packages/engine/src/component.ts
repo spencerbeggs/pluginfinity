@@ -1,6 +1,7 @@
 import { Yaml } from "@effected/yaml";
 import type { Schema as SchemaNs } from "effect";
 import { Effect, Schema, SchemaIssue } from "effect";
+import { hasNonWhitespace } from "effect/String";
 import { ComponentInvalid, ConfigIssue } from "./errors.js";
 import { splitFrontmatter } from "./frontmatter.js";
 import type { TokenProblem } from "./tokens.js";
@@ -58,7 +59,7 @@ const trailingComments = (frontmatter: string): ReadonlyArray<ConfigIssue> => {
 	let block: number | undefined;
 	for (const [index, line] of frontmatter.split("\n").entries()) {
 		const indent = /^[ \t]*/.exec(line)?.[0].length ?? 0;
-		if (block !== undefined && (line.trim() === "" || indent > block)) continue;
+		if (block !== undefined && (!hasNonWhitespace(line) || indent > block)) continue;
 		block = undefined;
 		if (BLOCK_SCALAR.test(line)) {
 			block = indent;

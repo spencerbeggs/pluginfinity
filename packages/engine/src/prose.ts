@@ -5,6 +5,7 @@
 
 import { Markdown } from "@effected/markdown";
 import { Result } from "effect";
+import { hasNonWhitespace } from "effect/String";
 
 /**
  * Every prose rule, in the order findings on one position are sorted.
@@ -237,7 +238,7 @@ const sentencesOf = (text: string): ReadonlyArray<readonly [number, number]> => 
 		spans.push([start, match.index + match[0].length]);
 		start = match.index + match[0].length;
 	}
-	if (text.slice(start).trim() !== "") spans.push([start, text.length]);
+	if (hasNonWhitespace(text.slice(start))) spans.push([start, text.length]);
 	return spans;
 };
 

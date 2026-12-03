@@ -6,7 +6,6 @@ import { ShellCommand, ShellSyntax } from "@effected/shell";
 import { Hook } from "@pluginfinity/hooks";
 import { Option } from "effect";
 
-const WRITES = new Set([">", ">>", ">|", "&>", "&>>", "<>"]);
 const PROTECTED = "share/";
 // Past this size a parse could outrun the hook's timeout, which fails open.
 const MAX_COMMAND = 256 * 1024;
@@ -26,7 +25,7 @@ const why = (command: string): string | undefined => {
 		if (script.diagnostics.length > 0) return "the command cannot be read";
 		for (const segment of script.segments) {
 			for (const redirection of segment.redirections) {
-				if (!WRITES.has(redirection.operator) || !("literal" in redirection.target)) continue;
+				if (!redirection.writes || !("literal" in redirection.target)) continue;
 				const target = intoShare(redirection.target);
 				if (target === undefined) return "it writes to a path that cannot be read before it runs";
 				if (target) return `it writes into ${PROTECTED}`;

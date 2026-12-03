@@ -15,6 +15,7 @@ describe("the share/ write guard", () => {
 			assert.strictEqual(yield* decide("echo x >> share/notes.txt"), "Deny");
 			assert.strictEqual(yield* decide("ls && echo x | tee share/b"), "Deny");
 			assert.strictEqual(yield* decide("echo $(echo x > share/c)"), "Deny");
+			assert.strictEqual(yield* decide("echo x >&share/d"), "Deny");
 		}).pipe(Effect.scoped),
 	);
 
@@ -23,12 +24,15 @@ describe("the share/ write guard", () => {
 			assert.strictEqual(yield* decide("cat share/a"), "Allow");
 			assert.strictEqual(yield* decide("echo x > /tmp/a"), "Allow");
 			assert.strictEqual(yield* decide("echo 'share/a' > out.txt"), "Allow");
+			assert.strictEqual(yield* decide("ls share/ 2>&1"), "Allow");
+			assert.strictEqual(yield* decide("[[ $a > share/a ]] && echo later"), "Allow");
 		}).pipe(Effect.scoped),
 	);
 
 	it.effect("denies a write whose target it cannot read", () =>
 		Effect.gen(function* () {
 			assert.strictEqual(yield* decide('echo x > "$TARGET"'), "Deny");
+			assert.strictEqual(yield* decide("echo x > OUT=~/share/a"), "Deny");
 		}).pipe(Effect.scoped),
 	);
 });
