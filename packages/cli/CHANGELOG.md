@@ -1,5 +1,16 @@
 # @pluginfinity/cli
 
+## 0.7.2
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @pluginfinity/core | dependency | updated | 0.5.1 | 0.5.2 |
+| @pluginfinity/engine | dependency | updated | 0.7.1 | 0.7.2 |
+| @pluginfinity/targets | dependency | updated | 0.5.2 | 0.5.3 |
+| jiti | dependency | updated | ^2.6.1 | ^2.7.0 |
+
 ## 0.7.1
 
 ### Dependencies
