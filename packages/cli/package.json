@@ -48,7 +48,7 @@
 		"@pluginfinity/engine": "workspace:*",
 		"@pluginfinity/targets": "workspace:*",
 		"effect": "catalog:effected:exact",
-		"jiti": "^2.6.1"
+		"jiti": "^2.7.0"
 	},
 	"devDependencies": {
 		"@effect/vitest": "catalog:effected",
