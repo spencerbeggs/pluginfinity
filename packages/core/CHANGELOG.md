@@ -1,5 +1,14 @@
 # @pluginfinity/core
 
+## 0.5.3
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @pluginfinity/hooks | dependency | updated | 0.7.2 | 0.7.3 |
+| effect | peerDependency | updated | ~4.1.0 | ~4.2.0 |
+
 ## 0.5.2
 
 ### Dependencies
