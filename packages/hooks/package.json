@@ -1,6 +1,6 @@
 {
 	"name": "@pluginfinity/hooks",
-	"version": "0.7.2",
+	"version": "0.7.3",
 	"private": true,
 	"description": "pluginfinity's hook contract and an Effect-based builder for hooks bundled into a plugin: typed event inputs, per-event decisions and each host's wire format.",
 	"keywords": ["pluginfinity", "agent-plugin", "hooks", "effect"],

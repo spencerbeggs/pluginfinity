@@ -1,5 +1,14 @@
 # @pluginfinity/hooks
 
+## 0.7.3
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @effect/platform-node | peerDependency | updated | ~4.1.0 | ~4.2.0 |
+| effect | peerDependency | updated | ~4.1.0 | ~4.2.0 |
+
 ## 0.7.2
 
 ### Maintenance
