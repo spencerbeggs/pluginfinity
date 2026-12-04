@@ -1,11 +1,7 @@
+import type { ClaudeHookEvent, Decision, EventDecision, HOOK_IO, TOOL_INPUTS } from "@pluginfinity/core/contract";
+import { CLAUDE_HOOK_EVENTS, makeDecision } from "@pluginfinity/core/contract";
 import type { Effect, FileSystem, Path, Result } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
-import type { Decision, EventDecision } from "./contract/decisions.js";
-import { makeDecision } from "./contract/decisions.js";
-import type { HOOK_IO } from "./contract/events.js";
-import type { ClaudeHookEvent } from "./contract/hook-events.js";
-import { CLAUDE_HOOK_EVENTS } from "./contract/hook-events.js";
-import type { TOOL_INPUTS } from "./contract/tool-inputs.js";
 import type { HookContext } from "./runtime/context.js";
 
 /**

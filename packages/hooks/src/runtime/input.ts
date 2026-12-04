@@ -1,4 +1,6 @@
-import type { HookHost } from "../contract/decisions.js";
+import type { HookHost } from "@pluginfinity/core/contract";
+
+export { matcherApplies } from "@pluginfinity/core/contract";
 
 /** A JSON object. */
 export type JsonObject = Record<string, unknown>;
@@ -73,26 +75,3 @@ export const resolveEvent = (env: Readonly<Record<string, string | undefined>>, 
 /** The input field a run-time matcher reads on the events a host may ignore the matcher for. */
 export const matchField = (event: string): string | undefined =>
 	({ SessionStart: "source", SessionEnd: "reason", SubagentStop: "agent_type" })[event];
-
-/**
- * Claude Code's matcher rules: empty or `*` matches everything; a matcher of
- * only `[A-Za-z0-9_| ,-]` is an exact list split on `|` or `,`, spaces around an
- * item ignored; anything else is an unanchored regular expression. A pattern
- * that does not compile matches, so a hook never skips over it.
- *
- * @public
- */
-export const matcherApplies = (matcher: string, value: string): boolean => {
-	if (matcher === "" || matcher === "*") return true;
-	if (/^[A-Za-z0-9_| ,-]*$/.test(matcher)) {
-		return matcher
-			.split(/[|,]/)
-			.map((item) => item.trim())
-			.includes(value);
-	}
-	try {
-		return new RegExp(matcher).test(value);
-	} catch {
-		return true;
-	}
-};

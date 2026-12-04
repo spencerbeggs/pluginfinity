@@ -1,5 +1,5 @@
 import type { Target } from "@pluginfinity/core";
-import { FACTS_SCHEMA_VERSION } from "@pluginfinity/hooks/contract";
+import { FACTS_SCHEMA_VERSION } from "@pluginfinity/core/contract";
 
 const singleQuote = (value: string): string => `'${value.replaceAll("'", `'\\''`)}'`;
 

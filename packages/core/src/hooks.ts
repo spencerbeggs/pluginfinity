@@ -1,5 +1,5 @@
-import { CLAUDE_HOOK_EVENTS, ClaudeHookEvent } from "@pluginfinity/hooks/contract";
 import { Schema } from "effect";
+import { CLAUDE_HOOK_EVENTS, ClaudeHookEvent } from "./contract/hook-events.js";
 
 export { CLAUDE_HOOK_EVENTS, ClaudeHookEvent };
 

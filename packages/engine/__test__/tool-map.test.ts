@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import { FACTS_SCHEMA_VERSION, decodeFacts } from "@pluginfinity/hooks/contract";
+import { FACTS_SCHEMA_VERSION, decodeFacts } from "@pluginfinity/core/contract";
 import { CLAUDE, COPILOT } from "@pluginfinity/targets";
 import { renderFacts, renderToolMap } from "../src/tool-map.js";
 

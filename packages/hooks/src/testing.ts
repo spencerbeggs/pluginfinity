@@ -9,24 +9,24 @@
  * @packageDocumentation
  */
 import { NodeServices } from "@effect/platform-node";
+import type { Decision, Facts, HookHost } from "@pluginfinity/core/contract";
+import { FACTS_SCHEMA_VERSION } from "@pluginfinity/core/contract";
 import type { Scope } from "effect";
 import { Effect, FileSystem, Result } from "effect";
-import type { Decision, HookHost } from "./contract/decisions.js";
-import type { Facts } from "./contract/facts.js";
-import { FACTS_SCHEMA_VERSION } from "./contract/facts.js";
 import type { HookModule } from "./hook.js";
 import { runHook } from "./runtime/runner.js";
 
 export type {
 	ANSWER_EVENTS,
 	AllowedTag,
+	ClaudeHookEvent,
+	ComponentKind,
 	Decision,
 	DecisionTag,
 	EventDecision,
+	Facts,
 	HookHost,
-} from "./contract/decisions.js";
-export type { ComponentKind, Facts } from "./contract/facts.js";
-export type { ClaudeHookEvent } from "./contract/hook-events.js";
+} from "@pluginfinity/core/contract";
 export type { HandlerResult, HookModule, HookModuleTypeId, HookServices } from "./hook.js";
 export type { HookContext, HookContextOptions, HookContextShape } from "./runtime/context.js";
 

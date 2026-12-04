@@ -25,10 +25,17 @@ sources:
     title: The manifest and peer-closure helpers the test runs
 generated:
   by: okfit/claude-code
-  at: 2026-12-01T20:08:15Z
+  at: 2026-12-04T15:25:01Z
 x-okfit-integrity:
   generated:
-    body: 6aaad94cdc1bfddd
+    body: c888a409c6144d60
+  verified:
+    by: human:spencer
+    at: 2026-12-04T15:25:01Z
+    content: 0188dd58b282d818
+verified:
+  - by: human:spencer
+    at: 2026-12-04T15:25:01Z
 ---
 
 # The tool packages pin Effect and the kit exactly, so pluginfinity's closure is sealed
@@ -56,7 +63,7 @@ The engine is pinned even though it is only ever installed beneath the carrier. 
 
 - `jiti`, `rolldown` and other non-kit dependencies keep caret ranges. They share no state with a host, and the owner accepts them floating.[^owner-direction]
 - A kit library's own regular dependencies under the tool follow their own carets. Only bundling the closure into `dist` would close that.[^carrier-closure]
-- A [module hook](../decisions/module-hooks.md)'s bundle. It inlines the plugin's own `@pluginfinity/hooks` and `effect`, never the tool's, and the build refuses a `@pluginfinity/hooks` release other than the CLI's.
+- A [module hook](../decisions/module-hooks.md)'s bundle. It inlines the plugin's own `@pluginfinity/hooks`, the `@pluginfinity/core` contract that release pins, and `effect`, never the tool's, and the build refuses a `@pluginfinity/hooks` release other than the CLI's.
 - A host that pins `effect` graph-wide, as the effected catalog plugin does, holds the tool's `effect` to the host's version.
 
 [^owner-direction]: conversation with the repository owner, 2026-11-11

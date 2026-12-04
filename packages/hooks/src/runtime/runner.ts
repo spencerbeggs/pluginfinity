@@ -1,14 +1,15 @@
+import type { ClaudeHookEvent, Decision, Encoded, HookHost } from "@pluginfinity/core/contract";
+import {
+	CLAUDE_HOOK_EVENTS,
+	DECISION_TAGS,
+	HOOK_IO,
+	TOOL_INPUTS,
+	closedResponse,
+	encodeDecision,
+} from "@pluginfinity/core/contract";
 import type { FileSystem, Path } from "effect";
 import { Cause, Effect, Exit, Option, Result, Schema } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
-import type { Decision, HookHost } from "../contract/decisions.js";
-import { DECISION_TAGS } from "../contract/decisions.js";
-import { HOOK_IO } from "../contract/events.js";
-import type { ClaudeHookEvent } from "../contract/hook-events.js";
-import { CLAUDE_HOOK_EVENTS } from "../contract/hook-events.js";
-import { TOOL_INPUTS } from "../contract/tool-inputs.js";
-import type { Encoded } from "../contract/wire.js";
-import { closedResponse, encodeDecision } from "../contract/wire.js";
 import type { HookModule } from "../hook.js";
 import { isHookModule } from "../hook.js";
 import { HOOKS_VERSION } from "../version.js";

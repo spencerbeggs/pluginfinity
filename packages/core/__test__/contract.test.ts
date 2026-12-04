@@ -2,8 +2,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { assert, describe, it } from "@effect/vitest";
 import { Schema } from "effect";
-import type { ClaudeHookEvent } from "../src/index.js";
-import { CLAUDE_HOOK_EVENTS, HOOK_IO, TOOL_INPUTS, hookEventsZig, hookSchemaFiles } from "../src/index.js";
+import type { ClaudeHookEvent } from "../src/contract/index.js";
+import { CLAUDE_HOOK_EVENTS, HOOK_IO, TOOL_INPUTS, hookEventsZig, hookSchemaFiles } from "../src/contract/index.js";
 
 const SCHEMAS_DIR = fileURLToPath(
 	new URL("../../../plugins/pluginfinity/skills/hooks/references/schemas/", import.meta.url),
@@ -307,7 +307,7 @@ describe("the dogfood fixtures", () => {
 describe("the generated Zig event types", () => {
 	const ZIG_EVENTS = fileURLToPath(new URL("../../../zig/src/events.zig", import.meta.url));
 
-	it("match the schemas; regenerate with `pnpm --filter @pluginfinity/hooks run hook-io:zig`", () => {
+	it("match the schemas; regenerate with `pnpm --filter @pluginfinity/core run hook-io:zig`", () => {
 		assert.strictEqual(readFileSync(ZIG_EVENTS, "utf8"), hookEventsZig());
 	});
 

@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { Run } from "@effected/commands";
 import type { HookEntry } from "@pluginfinity/core";
-import { matcherApplies } from "@pluginfinity/hooks/contract";
+import { matcherApplies } from "@pluginfinity/core/contract";
 import { Config, Effect, FileSystem, Option, Path, Schema } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 import { ChildProcess } from "effect/process";

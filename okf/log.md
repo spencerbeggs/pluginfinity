@@ -1,5 +1,13 @@
 # Log
 
+## 2026-12-04
+
+* Updated @pluginfinity/core
+* Updated @pluginfinity/hooks
+* Updated A module hook is TypeScript the CLI bundles, written with a published @pluginfinity/hooks over the hook contract in core
+* Updated The tool packages pin Effect and the kit exactly, so pluginfinity's closure is sealed
+* Updated pluginfinity_hooks, the Zig hook library
+
 ## 2026-12-01
 
 * Updated @pluginfinity/engine
