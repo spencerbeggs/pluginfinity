@@ -1,5 +1,15 @@
 # @pluginfinity/engine
 
+## 0.7.4
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @pluginfinity/core | dependency | updated | 0.5.3 | 0.5.4 |
+| @pluginfinity/hooks | dependency | updated | 0.7.3 | 0.7.4 |
+| @pluginfinity/targets | dependency | updated | 0.5.4 | 0.5.5 |
+
 ## 0.7.3
 
 ### Dependencies
