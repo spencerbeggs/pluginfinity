@@ -14,13 +14,11 @@
 			"@pluginfinity/engine"
 		],
 		[
+			"@pluginfinity/hooks",
 			"@pluginfinity/targets"
 		],
 		[
 			"@pluginfinity/core"
-		],
-		[
-			"@pluginfinity/hooks"
 		]
 	],
 	"tooling": [],
@@ -34,6 +32,6 @@
 		"@pluginfinity/cli -> @pluginfinity/engine",
 		"@pluginfinity/engine -> @pluginfinity/targets",
 		"@pluginfinity/targets -> @pluginfinity/core",
-		"@pluginfinity/core -> @pluginfinity/hooks"
+		"@pluginfinity/hooks -> @pluginfinity/core"
 	]
 }

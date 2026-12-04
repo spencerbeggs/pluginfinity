@@ -446,10 +446,6 @@ importers:
         version: 7.1.0-beta
 
   packages/core:
-    dependencies:
-      '@pluginfinity/hooks':
-        specifier: workspace:*
-        version: link:../hooks
     devDependencies:
       '@effect/vitest':
         specifier: catalog:effected
@@ -526,6 +522,10 @@ importers:
         version: 7.1.0-beta
 
   packages/hooks:
+    dependencies:
+      '@pluginfinity/core':
+        specifier: workspace:*
+        version: link:../core
     devDependencies:
       '@effect/platform-node':
         specifier: catalog:effected

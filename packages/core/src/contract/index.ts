@@ -52,10 +52,10 @@ export const hookSchemaFiles = (): ReadonlyArray<HookSchemaFile> => [
 		content: render(schema),
 	})),
 ];
-export { matcherApplies } from "../runtime/input.js";
 export type { AllowedTag, Decision, DecisionTag, EventDecision, HookHost } from "./decisions.js";
 export { ALLOWED_DECISIONS, ANSWER_EVENTS, DECISION_TAGS, makeDecision, supports } from "./decisions.js";
 export type { ComponentKind } from "./facts.js";
 export { FACTS_SCHEMA_VERSION, Facts, decodeFacts, factsHas, factsToolName, factsToolPrefix } from "./facts.js";
+export { matcherApplies } from "./matcher.js";
 export type { Encoded, WireContext } from "./wire.js";
 export { closedResponse, encodeDecision } from "./wire.js";

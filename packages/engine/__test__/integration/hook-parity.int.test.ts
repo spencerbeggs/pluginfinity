@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import { CLAUDE_HOOK_EVENTS } from "@pluginfinity/hooks/contract";
+import { CLAUDE_HOOK_EVENTS } from "@pluginfinity/core/contract";
 import { CLAUDE, COPILOT } from "@pluginfinity/targets";
 import { beforeAll } from "vitest";
 import type { Case } from "./utils/parity.js";

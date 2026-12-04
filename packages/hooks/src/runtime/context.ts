@@ -1,8 +1,12 @@
+import type { ComponentKind, DecisionTag, Facts, HookHost } from "@pluginfinity/core/contract";
+import {
+	decodeFacts,
+	factsHas,
+	factsToolName,
+	factsToolPrefix,
+	supports as hostSupports,
+} from "@pluginfinity/core/contract";
 import { Context, Effect, FileSystem, Option, Path } from "effect";
-import type { DecisionTag, HookHost } from "../contract/decisions.js";
-import { supports as hostSupports } from "../contract/decisions.js";
-import type { ComponentKind, Facts } from "../contract/facts.js";
-import { decodeFacts, factsHas, factsToolName, factsToolPrefix } from "../contract/facts.js";
 import type { EnvHost, SessionEnv } from "./env.js";
 import { gitRoot, resolveSessionEnv, setSessionEnv } from "./env.js";
 import { logLine, stateDir } from "./log.js";

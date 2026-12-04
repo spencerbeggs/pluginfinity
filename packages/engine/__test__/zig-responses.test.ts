@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { assert, describe, it } from "@effect/vitest";
 import type { ClaudeHookEvent } from "@pluginfinity/core";
-import { CLAUDE_HOOK_EVENTS, HOOK_IO } from "@pluginfinity/hooks/contract";
+import { CLAUDE_HOOK_EVENTS, HOOK_IO } from "@pluginfinity/core/contract";
 import { CLAUDE, COPILOT } from "@pluginfinity/targets";
 import { Schema } from "effect";
 import { afterAll, beforeAll } from "vitest";

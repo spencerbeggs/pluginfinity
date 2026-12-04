@@ -1,4 +1,4 @@
-import { HOOK_IO } from "@pluginfinity/hooks/contract";
+import { HOOK_IO } from "@pluginfinity/core/contract";
 import { Effect, Schema } from "effect";
 
 const v = Schema.decodeUnknownSync(HOOK_IO.PreToolUse.input)({

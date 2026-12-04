@@ -1,9 +1,9 @@
 ---
 type: Module
 title: "@pluginfinity/hooks"
-description: The hook contract (each hook event's input and output schema, the built-in tool inputs and the generators for their JSON Schema files and Zig types) and the Effect-based builder that module hooks are written with.
+description: The Effect-based builder and Node runtime that module hooks are written with, over the hook contract it re-exports from @pluginfinity/core.
 x-okfit-kind: package
-x-okfit-layer: core
+x-okfit-layer: hook runtime
 resource: ../../packages/hooks
 status: draft
 tags:
@@ -13,35 +13,44 @@ sources:
   - id: package-manifest
     resource: ../../packages/hooks/package.json
     title: "@pluginfinity/hooks package manifest"
-  - id: contract
-    resource: ../../packages/hooks/src/contract/index.ts
-    title: CLAUDE_HOOK_EVENTS, HOOK_IO, TOOL_INPUTS, hookSchemaFiles and hookEventsZig
+  - id: index
+    resource: ../../packages/hooks/src/index.ts
+    title: The root, which re-exports the contract and adds the authoring API
+  - id: runner
+    resource: ../../packages/hooks/src/runtime/runner.ts
+    title: runHook, the run-time every bundle calls
 generated:
   by: okfit/claude-code
-  at: 2026-12-01T20:54:02Z
+  at: 2026-12-04T15:25:00Z
 x-okfit-integrity:
   generated:
-    body: cec5e3f506d66d3d
+    body: 9eeb4ad3318e7e6f
+  verified:
+    by: human:spencer
+    at: 2026-12-04T15:25:00Z
+    content: deb58d5979d2bb06
+verified:
+  - by: human:spencer
+    at: 2026-12-04T15:25:00Z
 ---
 
 # @pluginfinity/hooks
 
 ## What it is
 
-`packages/hooks/` owns the hook contract, the one description of what each hook event sends a hook and reads back.[^package-manifest] It moved out of [core](core.md) so that the contract has one home that both the build and a bundled module hook import.
+`packages/hooks/` is the library a [module hook](../decisions/module-hooks.md) is written with, and the Node runtime its bundle runs.[^package-manifest] It builds on the hook contract, the one description of what each hook event sends a hook and reads back, which [core](core.md) owns as `@pluginfinity/core/contract`.
 
 ## What it holds
 
-- `@pluginfinity/hooks/contract`, platform-free: `CLAUDE_HOOK_EVENTS` and `ClaudeHookEvent`, `HOOK_IO` and `TOOL_INPUTS` (the input and output shape of each of the 34 hook events and the input of 12 tools, as Effect schemas, because neither host publishes them), `hookSchemaFiles`, which renders them as the JSON Schema files the [companion plugin](pluginfinity-plugin.md) ships in its `hooks` skill, and `hookEventsZig`, which renders them as `zig/src/events.zig` of the [Zig hook library](zig-hooks.md) (`pnpm --filter @pluginfinity/hooks hook-io:zig`).[^contract]
-- The contract also holds the host-neutral `Decision` (with `ANSWER_EVENTS`, the one table of which events each host honours each answer on, from which `supports`, `ALLOWED_DECISIONS` and the type-level `AllowedTag` are all read), `encodeDecision` and `closedResponse`, which write each host's wire format byte for byte as the bash library does, and `Facts`, the decoded `facts.json` with its `FACTS_SCHEMA_VERSION`.
-- `@pluginfinity/hooks`, the root, re-exports the contract and adds the authoring API: `Hook.<Event>.make` and the decision constructors, `HookContext` (the helpers the bash library gives a script: project and session dirs, tool names, `has`, `supports`, session env with `envSet`, logs and `failClosed`), `runHook` and `main`, which a [module hook](../decisions/module-hooks.md)'s bundle runs.
+- `@pluginfinity/hooks`, the root, re-exports the whole of `@pluginfinity/core/contract`, so a hook needs one import, and adds the authoring API:[^index] `Hook.<Event>.make` and the decision constructors, `HookContext` (the helpers the bash library gives a script: project and session dirs, tool names, `has`, `supports`, session env with `envSet`, logs and `failClosed`), `runHook` and `main`, which a module hook's bundle runs.[^runner]
 - `@pluginfinity/hooks/testing` runs a module hook in-process with `runHookModule`.
 
 ## Rules
 
-- The `contract` subpath imports nothing from `@pluginfinity/core` and no Node or platform module, so core, the engine and a bundled hook can all import it. The root and `testing` require `@effect/platform-node`, a peer like `effect`.
-- As a library it declares `effect` as a peer dependency, with the same name in `devDependencies` for its own tests.
+- It depends on `@pluginfinity/core`, pinned exactly when published, and nothing in core depends on it. The layering test places it beside targets, above core.
+- As a library it declares `effect` and `@effect/platform-node` as peer dependencies, with the same names in `devDependencies` for its own tests.
 - It is released in lockstep with `pluginfinity`, `@pluginfinity/cli` and `@pluginfinity/engine` (the changesets `fixed` group).
 
 [^package-manifest]: `../../packages/hooks/package.json`
-[^contract]: `../../packages/hooks/src/contract/index.ts`
+[^index]: `../../packages/hooks/src/index.ts`
+[^runner]: `../../packages/hooks/src/runtime/runner.ts`

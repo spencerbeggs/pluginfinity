@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
+import { HOOK_IO } from "@pluginfinity/core/contract";
 import { Schema } from "effect";
-import { HOOK_IO } from "../src/contract/index.js";
 import { claudeEnvelope, matchField, matcherApplies, parseInput, resolveEvent } from "../src/runtime/input.js";
 import { runBashHook } from "./utils/bash-hook.js";
 
