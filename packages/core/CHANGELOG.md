@@ -1,5 +1,27 @@
 # @pluginfinity/core
 
+## 0.6.0
+
+### Features
+
+#### The hook contract moves into core
+
+- `@pluginfinity/core/contract` now serves the hook contract, platform-free: the input and output schema of every hook event (`HOOK_IO`), the built-in tool inputs (`TOOL_INPUTS`), `Decision` and each host's wire format, `Facts`, `matcherApplies`, and the `hookSchemaFiles` and `hookEventsZig` generators. It imports only `effect`.
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @pluginfinity/hooks | dependency | removed | 0.7.4 | — |
+
+- Core no longer depends on `@pluginfinity/hooks`, so installing core or `@pluginfinity/targets` no longer asks for an `@effect/platform-node` peer. [#172][#172]
+
+### Thanks
+
+Thanks to [@spencerbeggs](https://github.com/spencerbeggs) for their contributions!
+
+[#172]: https://github.com/spencerbeggs/pluginfinity/pull/172
+
 ## 0.5.4
 
 ### Dependencies

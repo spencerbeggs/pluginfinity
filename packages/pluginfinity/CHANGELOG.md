@@ -1,5 +1,17 @@
 # pluginfinity
 
+## 0.8.0
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @pluginfinity/cli | dependency | updated | 0.7.4 | 0.8.0 |
+| @pluginfinity/core | dependency | updated | 0.5.4 | 0.6.0 |
+| @pluginfinity/engine | dependency | updated | 0.7.4 | 0.8.0 |
+| @pluginfinity/hooks | dependency | updated | 0.7.4 | 0.8.0 |
+| @pluginfinity/targets | dependency | updated | 0.5.5 | 0.5.6 |
+
 ## 0.7.4
 
 ### Dependencies
