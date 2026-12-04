@@ -1,5 +1,11 @@
 # @pluginfinity/ai-plugins
 
+## 0.8.0
+
+### Maintenance
+
+- Released in lockstep with `@pluginfinity/hooks@0.8.0` (fixed version group).
+
 ## 0.7.4
 
 ### Maintenance

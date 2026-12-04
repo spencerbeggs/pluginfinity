@@ -1,5 +1,27 @@
 # @pluginfinity/hooks
 
+## 0.8.0
+
+### Breaking Changes
+
+#### The `@pluginfinity/hooks/contract` subpath is removed
+
+- The hook contract now lives in `@pluginfinity/core/contract`, and `@pluginfinity/hooks` builds on it. The root still re-exports the whole contract, so a module hook that imports from `@pluginfinity/hooks` needs no change.
+
+- **Migration:** replace imports from `@pluginfinity/hooks/contract` with `@pluginfinity/core/contract`, or import the same names from `@pluginfinity/hooks`. [#172][#172]
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @pluginfinity/core | dependency | added | — | 0.6.0 |
+
+### Thanks
+
+Thanks to [@spencerbeggs](https://github.com/spencerbeggs) for their contributions!
+
+[#172]: https://github.com/spencerbeggs/pluginfinity/pull/172
+
 ## 0.7.4
 
 ### Maintenance
