@@ -1,3 +1,6 @@
+/**
+ * @module-tag e2e
+ */
 import { NodeServices } from "@effect/platform-node";
 import { assert, describe, it } from "@effect/vitest";
 import { CliTest } from "@effected/cli-kit/testing";
