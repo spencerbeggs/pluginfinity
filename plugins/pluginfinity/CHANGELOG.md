@@ -1,5 +1,11 @@
 # @pluginfinity/ai-plugins
 
+## 0.8.2
+
+### Maintenance
+
+- Released in lockstep with `@pluginfinity/cli@0.8.2`, `@pluginfinity/engine@0.8.2`, `pluginfinity@0.8.2` (fixed version group).
+
 ## 0.8.1
 
 ### Maintenance
