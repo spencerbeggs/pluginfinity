@@ -1,6 +1,6 @@
 {
 	"name": "@pluginfinity/hooks",
-	"version": "0.8.2",
+	"version": "0.8.3",
 	"private": true,
 	"description": "An Effect-based builder and Node runtime for hooks bundled into a plugin, on the hook contract from @pluginfinity/core: typed event inputs, per-event decisions and each host's wire format.",
 	"keywords": ["pluginfinity", "agent-plugin", "hooks", "effect"],
