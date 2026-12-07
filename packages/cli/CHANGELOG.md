@@ -1,5 +1,25 @@
 # @pluginfinity/cli
 
+## 0.8.4
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @effect/platform-node | dependency | updated | 4.2.0 | 4.2.1 |
+| @effected/cli-kit | dependency | updated | 0.39.0 | 0.39.1 |
+| @effected/kit | dependency | updated | 0.20.0 | 0.21.0 |
+| @pluginfinity/engine | dependency | updated | 0.8.3 | 0.8.4 |
+| effect | dependency | updated | 4.2.0 | 4.2.1 |
+
+[#182][#182]
+
+### Thanks
+
+Thanks to [@spencerbeggs](https://github.com/apps/spencerbeggs) for their contributions!
+
+[#182]: https://github.com/spencerbeggs/pluginfinity/pull/182
+
 ## 0.8.3
 
 ### Dependencies
