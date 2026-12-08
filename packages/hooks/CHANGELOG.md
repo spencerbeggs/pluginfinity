@@ -1,5 +1,11 @@
 # @pluginfinity/hooks
 
+## 0.8.5
+
+### Maintenance
+
+- Released in lockstep with `@pluginfinity/cli@0.8.5`, `@pluginfinity/engine@0.8.5`, `pluginfinity@0.8.5` (fixed version group).
+
 ## 0.8.4
 
 ### Maintenance
