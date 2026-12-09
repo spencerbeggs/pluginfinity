@@ -1,4 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
+import { Degrade } from "@pluginfinity/core";
 import { CLAUDE, COPILOT } from "@pluginfinity/targets";
 import { appendSections, mapFrontmatter, splitFrontmatter } from "../src/frontmatter.js";
 
@@ -106,7 +107,7 @@ describe("mapFrontmatter", () => {
 	it("a field a map degrades to a body section leaves the frontmatter and is returned as a section", () => {
 		const mapped = mapFrontmatter(
 			COPILOT,
-			{ ...COPILOT.agents.fields, skills: { _tag: "degrade", form: "body-section" } },
+			{ ...COPILOT.agents.fields, skills: Degrade.make({ form: "body-section" }) },
 			COPILOT.agents.hostFields,
 			{ name: "a", description: "Does a.", skills: ["x", "y"] },
 			{},

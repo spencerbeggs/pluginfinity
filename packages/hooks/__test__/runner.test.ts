@@ -202,6 +202,24 @@ describe("runHook", () => {
 		}),
 	);
 
+	it.effect("logs an async handler's rejection and fails open, closed when asked", () =>
+		Effect.gen(function* () {
+			for (const [reason, logged] of [
+				[new Error("async boom\nsecond line"), "async boom"],
+				["plain rejection", "plain rejection"],
+			] as const) {
+				const module = Hook.PreToolUse.make((() => Promise.reject(reason)) as never);
+				const open = yield* run(module, { input: preToolUse("ls") });
+				assert.strictEqual(open.stdout, "");
+				const log = errorLog(open.state);
+				assert.include(log, `failed during PreToolUse: ${logged}`);
+				assert.notInclude(log, "second line");
+				const closed = yield* run(module, { input: preToolUse("ls"), env: { PLUGINFINITY_FAIL_CLOSED: "1" } });
+				assert.include(closed.stdout, '"permissionDecision":"deny"');
+			}
+		}),
+	);
+
 	it.effect("treats a value that is not a decision as a failure, closed when asked", () =>
 		Effect.gen(function* () {
 			for (const value of [undefined, { allow: true }, "deny"]) {
