@@ -130,7 +130,11 @@ const lift = (value: unknown): Effect.Effect<Decision, unknown, HookContext> => 
 	if (Result.isResult(value)) return Result.isSuccess(value) ? checked(value.success) : Effect.fail(value.failure);
 	if (Effect.isEffect(value)) return Effect.flatMap(value as Effect.Effect<unknown, unknown, HookContext>, checked);
 	if (isThenable(value)) {
-		return Effect.flatMap(Effect.tryPromise({ try: () => Promise.resolve(value), catch: (cause) => cause }), lift);
+		// A rejection is a defect, as a synchronous throw from the handler is.
+		return Effect.flatMap(
+			Effect.promise(() => Promise.resolve(value)),
+			lift,
+		);
 	}
 	return checked(value);
 };
