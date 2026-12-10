@@ -1,5 +1,23 @@
 # @pluginfinity/cli
 
+## 0.8.7
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @effected/bun | dependency | updated | 0.3.1 | 0.3.2 |
+| @effected/cli-kit | dependency | updated | 0.41.0 | 0.41.1 |
+| @pluginfinity/engine | dependency | updated | 0.8.6 | 0.8.7 |
+
+[#189][#189]
+
+### Thanks
+
+Thanks to [@spencerbeggs](https://github.com/spencerbeggs) for their contributions!
+
+[#189]: https://github.com/spencerbeggs/pluginfinity/pull/189
+
 ## 0.8.6
 
 ### Dependencies
