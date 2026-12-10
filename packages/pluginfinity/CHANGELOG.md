@@ -1,5 +1,28 @@
 # pluginfinity
 
+## 0.8.8
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @effected/bun | dependency | updated | 0.3.2 | 0.3.3 |
+| @effected/cli-kit | dependency | updated | 0.41.1 | 0.41.2 |
+| @effected/commands | dependency | updated | 0.26.0 | 0.27.0 |
+| @effected/npm | dependency | updated | 0.38.1 | 0.39.0 |
+| @effected/pnpm | dependency | updated | 0.5.1 | 0.6.0 |
+| @pluginfinity/cli | dependency | updated | 0.8.7 | 0.8.8 |
+| @pluginfinity/engine | dependency | updated | 0.8.7 | 0.8.8 |
+| @pluginfinity/hooks | dependency | updated | 0.8.7 | 0.8.8 |
+
+[#192][#192]
+
+### Thanks
+
+Thanks to [@spencerbeggs](https://github.com/spencerbeggs) for their contributions!
+
+[#192]: https://github.com/spencerbeggs/pluginfinity/pull/192
+
 ## 0.8.7
 
 ### Dependencies

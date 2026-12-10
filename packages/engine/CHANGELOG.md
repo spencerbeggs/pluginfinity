@@ -1,5 +1,28 @@
 # @pluginfinity/engine
 
+## 0.8.8
+
+### Bug Fixes
+
+- A host CLI, `git` or a module-hook probe that a signal ended still reports what it wrote. The new `@effected/commands` dropped the child's output from its error messages, so `HostRejected`, `ChangesUnknown` and a `load-failed` module hook now read it from `messageWithOutput()`. [#192][#192]
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @effected/commands | dependency | updated | 0.26.0 | 0.27.0 |
+| @effected/markdown | dependency | updated | 0.38.0 | 0.39.0 |
+| @effected/workspaces | dependency | updated | 0.52.2 | 0.52.3 |
+| @pluginfinity/hooks | dependency | updated | 0.8.7 | 0.8.8 |
+
+[#192][#192]
+
+### Thanks
+
+Thanks to [@spencerbeggs](https://github.com/spencerbeggs) for their contributions!
+
+[#192]: https://github.com/spencerbeggs/pluginfinity/pull/192
+
 ## 0.8.7
 
 ### Dependencies
