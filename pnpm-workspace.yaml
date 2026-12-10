@@ -1,6 +1,6 @@
 autoInstallPeers: true
 configDependencies:
-  "@effected/pnpm-plugin-effected": 0.29.9
+  "@effected/pnpm-plugin-effected": 0.29.10
   "@okfit/pnpm-plugin-okfit": 0.1.10
   "@savvy-web/pnpm-plugin-silk": 0.57.8
   "@vitest-agent/pnpm-plugin-vitest-agent": 1.0.5
@@ -9,6 +9,23 @@ minimumReleaseAgeExclude:
   - "@savvy-web/pnpm-plugin-silk"
   - "@vitest-agent/pnpm-plugin-vitest-agent"
   - "@okfit/pnpm-plugin-okfit"
+  - "@pnpm/exe.android-arm64@12.29.0"
+  - "@pnpm/exe.android-x64@12.29.0"
+  - "@pnpm/exe.darwin-arm64@12.29.0"
+  - "@pnpm/exe.darwin-x64@12.29.0"
+  - "@pnpm/exe.freebsd-x64@12.29.0"
+  - "@pnpm/exe.linux-arm64-musl@12.29.0"
+  - "@pnpm/exe.linux-arm64@12.29.0"
+  - "@pnpm/exe.linux-loong64@12.29.0"
+  - "@pnpm/exe.linux-ppc64@12.29.0"
+  - "@pnpm/exe.linux-riscv64@12.29.0"
+  - "@pnpm/exe.linux-s390x@12.29.0"
+  - "@pnpm/exe.linux-x64-musl@12.29.0"
+  - "@pnpm/exe.linux-x64@12.29.0"
+  - "@pnpm/exe.netbsd-x64@12.29.0"
+  - "@pnpm/exe.win32-arm64@12.29.0"
+  - "@pnpm/exe.win32-x64@12.29.0"
+  - pnpm@12.29.0
 packages:
   - packages/*
   - plugins/*
