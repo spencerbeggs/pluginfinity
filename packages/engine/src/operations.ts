@@ -954,7 +954,7 @@ const runHost = (target: PlannedTarget, command: string, args: ReadonlyArray<str
 					path: target.out,
 					target: target.target,
 					command: commandLine(command, args),
-					output: error.message,
+					output: error.messageWithOutput(),
 				}),
 		),
 	);

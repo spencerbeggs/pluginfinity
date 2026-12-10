@@ -160,7 +160,7 @@ export const bundleModuleHook = (
 				{
 					timeout: "10 seconds",
 				},
-			).pipe(Effect.mapError((error) => invalid("load-failed", error.message)));
+			).pipe(Effect.mapError((error) => invalid("load-failed", error.messageWithOutput())));
 			if (ran.exitCode !== 0) {
 				const why = ran.stderr.trim().split("\n").filter(hasNonWhitespace);
 				return yield* invalid(

@@ -1776,6 +1776,23 @@ describe("validate", () => {
 			}),
 		);
 
+		it.effect("a host CLI a signal ended is HostRejected carrying what it wrote", () =>
+			Effect.gen(function* () {
+				const root = yield* plugin();
+				yield* build({ selection: nearest(root), targets: [], check: false });
+				const spawner = ScriptedSpawner.make(() => ({ stderr: "fatal: out of memory\n", signal: "SIGKILL" }));
+				const error = yield* Effect.flip(
+					validate({ selection: nearest(root), targets: ["claude"], skipHosts: false }).pipe(
+						Effect.provide(spawner.layer),
+					),
+				);
+				assert.strictEqual(error._tag, "HostRejected");
+				if (error._tag !== "HostRejected") return;
+				assert.include(error.output, "SIGKILL");
+				assert.include(error.output, "fatal: out of memory");
+			}),
+		);
+
 		it.effect("a host CLI that is not installed is HostRejected, not a crash", () =>
 			Effect.gen(function* () {
 				const root = yield* plugin();

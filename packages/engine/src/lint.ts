@@ -43,7 +43,7 @@ const changedFiles = (
 			const args = ["-C", root, ...list];
 			const command = `git ${args.join(" ")}`;
 			const output = yield* Run.collect(ChildProcess.make("git", args)).pipe(
-				Effect.mapError((error) => new ChangesUnknown({ path: root, command, output: error.message })),
+				Effect.mapError((error) => new ChangesUnknown({ path: root, command, output: error.messageWithOutput() })),
 			);
 			if (output.exitCode !== 0) {
 				return yield* Effect.fail(new ChangesUnknown({ path: root, command, output: output.stderr.trim() }));
