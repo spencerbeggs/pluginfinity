@@ -18,6 +18,6 @@
 		"@pluginfinity/hooks": "workspace:*",
 		"effect": "catalog:effected",
 		"pluginfinity": "workspace:*",
-		"rolldown": "^1.3.4"
+		"rolldown": "^1.5.0"
 	}
 }

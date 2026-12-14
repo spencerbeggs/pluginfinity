@@ -43,7 +43,7 @@
 		"@pluginfinity/hooks": "workspace:*",
 		"@pluginfinity/targets": "workspace:*",
 		"jiti": "^2.7.0",
-		"rolldown": "^1.3.4"
+		"rolldown": "^1.5.0"
 	},
 	"devDependencies": {
 		"@effect/platform-node": "catalog:effected",
