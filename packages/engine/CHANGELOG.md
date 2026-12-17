@@ -1,5 +1,27 @@
 # @pluginfinity/engine
 
+## 0.8.10
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @effected/commands | dependency | updated | 0.27.0 | 0.28.0 |
+| @effected/glob | dependency | updated | 0.26.1 | 0.27.0 |
+| @effected/kit | dependency | updated | 0.23.0 | 0.24.0 |
+| @effected/markdown | dependency | updated | 0.39.1 | 0.41.0 |
+| @effected/walker | dependency | updated | 0.37.1 | 0.38.0 |
+| @effected/workspaces | dependency | updated | 0.52.4 | 0.52.6 |
+| @pluginfinity/hooks | dependency | updated | 0.8.9 | 0.8.10 |
+
+[#197][#197]
+
+### Thanks
+
+Thanks to [@spencerbeggs](https://github.com/spencerbeggs) for their contributions!
+
+[#197]: https://github.com/spencerbeggs/pluginfinity/pull/197
+
 ## 0.8.9
 
 ### Dependencies
