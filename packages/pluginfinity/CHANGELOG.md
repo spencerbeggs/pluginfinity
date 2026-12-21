@@ -1,5 +1,25 @@
 # pluginfinity
 
+## 0.8.13
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @effected/config-file | dependency | updated | 0.43.1 | 0.43.2 |
+| @effected/xdg | dependency | updated | 0.36.1 | 0.36.2 |
+| @pluginfinity/cli | dependency | updated | 0.8.12 | 0.8.13 |
+| @pluginfinity/engine | dependency | updated | 0.8.12 | 0.8.13 |
+| @pluginfinity/hooks | dependency | updated | 0.8.12 | 0.8.13 |
+
+[#203][#203]
+
+### Thanks
+
+Thanks to [@spencerbeggs](https://github.com/spencerbeggs) for their contributions!
+
+[#203]: https://github.com/spencerbeggs/pluginfinity/pull/203
+
 ## 0.8.12
 
 ### Dependencies
