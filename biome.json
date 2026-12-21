@@ -1,7 +1,17 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
 	"extends": ["@savvy-web/silk/biome"],
 	"overrides": [
+		{
+			"includes": ["plugins/*/pluginfinity.config.ts"],
+			"linter": {
+				"rules": {
+					"suspicious": {
+						"noTemplateCurlyInString": "off"
+					}
+				}
+			}
+		},
 		{
 			"assist": {
 				"enabled": false
