@@ -3,8 +3,13 @@ import type { PluginfinityConfig } from "@pluginfinity/targets";
 import { TARGETS } from "@pluginfinity/targets";
 import { renderServers, serverFiles } from "../src/servers.js";
 
-const CLAUDE = TARGETS.find((t) => t.id === "claude")!.target;
-const COPILOT = TARGETS.find((t) => t.id === "copilot")!.target;
+const targetOf = (id: string) => {
+	const found = TARGETS.find((t) => t.id === id);
+	if (found === undefined) throw new Error(`no target ${id}`);
+	return found.target;
+};
+const CLAUDE = targetOf("claude");
+const COPILOT = targetOf("copilot");
 const LIB = "lib/pluginfinity";
 const R = `\${PLUGIN_ROOT}`;
 

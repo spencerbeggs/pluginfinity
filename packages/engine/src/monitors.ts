@@ -94,7 +94,7 @@ export const renderMonitors = (
 				? `${env}${hookCommand(entry, placement.root, invoke)}`
 				: `export ${env.trimEnd()}; ${hookCommand(entry, placement.root, invoke)}`;
 		let when = entry.when;
-		if (when !== undefined && when.startsWith(SKILL_WHEN)) {
+		if (when?.startsWith(SKILL_WHEN)) {
 			const skill = when.slice(SKILL_WHEN.length);
 			if (!context.skills.has(skill)) {
 				issues.push(

@@ -3,6 +3,16 @@
 	"extends": ["@savvy-web/silk/biome"],
 	"overrides": [
 		{
+			"includes": ["plugins/*/pluginfinity.config.ts"],
+			"linter": {
+				"rules": {
+					"suspicious": {
+						"noTemplateCurlyInString": "off"
+					}
+				}
+			}
+		},
+		{
 			"assist": {
 				"enabled": false
 			},

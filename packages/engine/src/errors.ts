@@ -166,12 +166,7 @@ export class TargetNotEnabled extends Schema.TaggedError<TargetNotEnabled>()("Ta
  * @public
  */
 export type ConfigError =
-	| ConfigNotFound
-	| ConfigAmbiguous
-	| ConfigLoadFailed
-	| ConfigInvalid
-	| UnknownTarget
-	| TargetNotEnabled;
+	ConfigNotFound | ConfigAmbiguous | ConfigLoadFailed | ConfigInvalid | UnknownTarget | TargetNotEnabled;
 
 const CONFIG_ERROR_TAGS: ReadonlyArray<string> = [
 	"ConfigNotFound",

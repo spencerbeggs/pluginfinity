@@ -127,6 +127,7 @@ export const hookBinaries = (events: ReadonlyArray<TargetHookEvent>): ReadonlyAr
  * @public
  */
 export const BINARY_DISPATCH =
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: a shell parameter expansion, written literally
 	'r=$1; shift; s=$(uname -s); e=; case "$s" in MINGW*|MSYS*|CYGWIN*) s=Windows; e=.exe;; esac; b="$0-$s-$(uname -m)$e"; [ -x "$b" ] || exit "${PLUGINFINITY_FAIL_CLOSED:-0}"; PLUGINFINITY_ROOT="$r" exec "$b" "$@"';
 
 /**
@@ -139,6 +140,7 @@ export const BINARY_DISPATCH =
  * @public
  */
 export const MODULE_DISPATCH =
+	// biome-ignore lint/suspicious/noTemplateCurlyInString: a shell parameter expansion, written literally
 	'r=$1; shift; command -v node >/dev/null 2>&1 || exit "${PLUGINFINITY_FAIL_CLOSED:-0}"; PLUGINFINITY_ROOT="$r" exec node "$0" "$@"';
 
 /**

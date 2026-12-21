@@ -46,9 +46,7 @@ export type ToolEventInput<E extends ClaudeHookEvent, T extends string> =
  * @public
  */
 export type HandlerResult<E extends ClaudeHookEvent> =
-	| EventDecision<E>
-	| Result.Result<EventDecision<E>, unknown>
-	| Effect.Effect<EventDecision<E>, unknown, HookServices>;
+	EventDecision<E> | Result.Result<EventDecision<E>, unknown> | Effect.Effect<EventDecision<E>, unknown, HookServices>;
 
 /**
  * The brand a module hook carries.

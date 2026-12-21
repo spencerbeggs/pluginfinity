@@ -81,7 +81,6 @@ describe("build with module hooks", () => {
 				assert.strictEqual(handler.command, "env");
 				assert.includeMembers(handler.args, ["PLUGINFINITY_HOST=claude", "PLUGINFINITY_PLUGIN=moduled", "sh", "-c"]);
 				assert.include(handler.args, MODULE_DISPATCH);
-				// biome-ignore lint/suspicious/noTemplateCurlyInString: the host placeholder, written literally
 				assert.include(handler.args, "${CLAUDE_PLUGIN_ROOT}/hooks/guard.mjs");
 				const copilot = yield* fs.readFileString(path.join(root, "builds/copilot", COPILOT.hooks.path));
 				assert.include(copilot, "guard.mjs");
