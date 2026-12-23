@@ -29,6 +29,14 @@ describe("pluginfinity", () => {
 		}),
 	);
 
+	it.effect("a single-dash word is a usage error, not the short flags its letters spell", () =>
+		Effect.gen(function* () {
+			const result = yield* runCli(["-verbose"]);
+			assert.strictEqual(result.code, 64);
+			assert.notInclude(result.stdout.join("\n"), "pluginfinity v1.2.3");
+		}),
+	);
+
 	it.effect("--help lists every command", () =>
 		Effect.gen(function* () {
 			const result = yield* runCli(["--help"]);
