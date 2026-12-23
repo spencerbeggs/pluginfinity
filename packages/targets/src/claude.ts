@@ -69,6 +69,7 @@ export const CLAUDE: Target = Target.make({
 			"repository",
 			"license",
 			"keywords",
+			"userConfig",
 			"mcpServers",
 			"lspServers",
 		],

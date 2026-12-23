@@ -98,11 +98,15 @@ export const BASE_CONFIG_KEYS: ReadonlyArray<string> = Object.keys(BaseConfigFie
  * it has: a hook under it replaces the base entries for that event on that
  * target, and `[]` removes them. A server under `mcpServers` or `lspServers`
  * replaces the base server of that name, and a monitor under `monitors`
- * replaces the base monitor of that name.
+ * replaces the base monitor of that name. `own` holds the settings only this
+ * host has, which the other targets reject.
  *
  * @public
  */
-export const makeTargetSetting = <H extends Schema.Top>(hooks: H) =>
+export const makeTargetSetting = <H extends Schema.Top, Own extends Schema.Struct.Fields = Record<never, never>>(
+	hooks: H,
+	own?: Own,
+) =>
 	Schema.Union([
 		Schema.Literal(true),
 		Schema.Struct({
@@ -114,5 +118,6 @@ export const makeTargetSetting = <H extends Schema.Top>(hooks: H) =>
 			mcpServers: Schema.optionalKey(McpServers),
 			lspServers: Schema.optionalKey(LspServers),
 			monitors: Schema.optionalKey(Monitors),
+			...(own as Own),
 		}),
 	]);

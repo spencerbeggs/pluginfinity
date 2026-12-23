@@ -172,3 +172,11 @@ frame() {
 	run ! grep -q '"mcpServers"' "$BUILDS/copilot/plugin.json"
 	[ -f "$BUILDS/copilot/mcp.json" ]
 }
+
+@test "claude carries the userConfig option and the server that uses it; copilot carries neither" {
+	manifest="$BUILDS/claude/.claude-plugin/plugin.json"
+	[ "$(jq -r '.userConfig.api.default' "$manifest")" = "https://api.example.com/mcp" ]
+	[ "$(jq -r '.mcpServers.remote.url' "$manifest")" = '${user_config.api}' ]
+	run ! grep -qF 'user_config' "$BUILDS/copilot/mcp.json"
+	run ! grep -qF 'userConfig' "$BUILDS/copilot/plugin.json"
+}

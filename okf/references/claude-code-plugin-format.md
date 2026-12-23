@@ -37,10 +37,10 @@ sources:
     last_modified: 2026-10-02T00:00:00Z
 generated:
   by: okfit/claude-code
-  at: 2026-10-03T19:33:34Z
+  at: 2026-12-23T18:53:31Z
 x-okfit-integrity:
   generated:
-    body: 2c8623a0205f4af1
+    body: e6fa450ff3fa3012
 ---
 
 # Claude Code plugin format
@@ -118,7 +118,7 @@ Source for the table: the reference's fields table and per-field sections, with 
 
 Nested strict objects, per the reference and schema:[^cc-plugins-reference][^cc-plugin-schema]
 
-- **`userConfig` option**: `type` (required; `string`, `number`, `boolean`, `directory`, `file`), `title` (required), `description` (required), `required`, `default` (string, number, boolean or array of strings), `options` (strings of 1 to 64 characters; `string` type only, not with `multiple` or `sensitive`; v2.1.271+), `multiple`, `sensitive`, `min`/`max`. Non-sensitive values go under `pluginConfigs` in the user's `settings.json`; sensitive values go to the platform credential store. Values are referenced as `${user_config.KEY}` (MCP config, LSP config, exec-form hook `args`, skill and agent content; non-sensitive only in content) or read as `CLAUDE_PLUGIN_OPTION_<KEY>` (uppercased) in hook processes. Shell-form hook commands, monitor commands and MCP `headersHelper` reject `${user_config.*}`.
+- **`userConfig` option**: `type` (required; `string`, `number`, `boolean`, `directory`, `file`), `title` (required), `description` (required), `required`, `default` (string, number, boolean or array of strings), `options` (strings of 1 to 64 characters; `string` type only, not with `multiple` or `sensitive`; v2.1.271+), `multiple`, `sensitive`, `min`/`max`. Non-sensitive values go under `pluginConfigs` in the user's `settings.json`; sensitive values go to the platform credential store. Values are referenced as `${user_config.KEY}` (MCP config, LSP config, exec-form hook `args`, skill and agent content; non-sensitive only in content) or read as `CLAUDE_PLUGIN_OPTION_<KEY>` (uppercased) in hook processes. Shell-form hook commands, monitor commands and MCP `headersHelper` reject `${user_config.*}`. In an `http` server's `url`, a `${user_config.KEY}` took the option's `default` when the user had set nothing (seen with Claude Code 2.1.357 on 2026-12-23, with `--plugin-dir`); the documentation does not say this for an address.
 - **LSP server config**: `command` (required, `minLength: 1`; no spaces unless it starts with `/`), `extensionToLanguage` (required; keys start with a dot, schema `minLength: 2`), `args`, `transport` (`stdio` default or `socket`; every server actually runs over stdio), `env`, `initializationOptions`, `settings`, `workspaceFolder`, `startupTimeout`, `shutdownTimeout`, `restartOnCrash` (default `true`), `maxRestarts`, `diagnostics` (default `true`; docs only).
 - **Monitor entry**: `name`, `command`, `description` (all required), `when` (`"always"` default, or a string matching `^on-skill-invoke:.*`).
 - **Inline MCP server** (schema): `stdio` with `command` required and optional `type`, `args`, `env`; `sse` and `http` with `type` and `url` required plus `headers`, `headersHelper`, `oauth`; `ws` with `type` and `url` required plus `headers`, `headersHelper`.

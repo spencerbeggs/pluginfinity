@@ -27,10 +27,10 @@ sources:
     title: The COPILOT description
 generated:
   by: okfit/claude-code
-  at: 2026-10-07T06:53:05Z
+  at: 2026-12-23T18:53:31Z
 x-okfit-integrity:
   generated:
-    body: ad63e75eeb6a0bf7
+    body: 9d7c83363941ff56
 ---
 
 # @pluginfinity/targets
@@ -50,6 +50,7 @@ x-okfit-integrity:
 - **Hook facts.** Each description's `hooks` part lists `matcherIgnored`, the Claude events whose matcher the host ignores (Copilot: `SessionStart`, `SessionEnd`, `SubagentStop`; Claude Code: none), and `output`, the events where the host honours a hook's `context` and `system_message` (Copilot honours no system message). The `output` lists mirror `hook_supports` in the engine's hook library, and a test pins the two together. See [the entry-env decision](../decisions/entry-facts-travel-as-env.md).
 - **Session env and skill directories.** Claude Code's `hooks.envShell` is `SessionStart`, `Setup`, `CwdChanged` and `FileChanged` (where `CLAUDE_ENV_FILE` exists) and Copilot's is empty, so a Copilot plugin that declares `env` gets an `env-shell-unsupported` note. Claude Code's `skills.dirSpelling` is `${CLAUDE_SKILL_DIR}` for the own skill and `${CLAUDE_PLUGIN_ROOT}/skills/{skill}` for another or from an agent; Copilot's is the placeholder `<skill base directory>`, `<skill base directory>/../{skill}` for another, and unresolved from an agent ([decision](../decisions/skill-dir-token-names-a-skills-directory.md)).
 - **Monitors.** Claude Code's `monitors` placement is `monitors/monitors.json` with the `${CLAUDE_PLUGIN_ROOT}` spelling; Copilot's is unresolved, because Copilot CLI has no monitors ([decision](../decisions/monitors-are-a-component.md)). The assembled config also takes a target-level `files` and `monitors`.
+- **User settings.** Claude Code's `manifest.keys` holds `userConfig`, and only the `claude` key's schema takes it ([config](../interfaces/config.md#user-settings)).
 
 Adding a host means a registry entry and a config key here, in one release.
 

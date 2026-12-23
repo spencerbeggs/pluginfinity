@@ -2,6 +2,7 @@ import type { FieldMapEntry, ServerPlacement, Target } from "@pluginfinity/core"
 import type { KnownTargetId, PluginfinityConfig } from "@pluginfinity/targets";
 import type { EmittedFile } from "./emit.js";
 import { ConfigIssue } from "./errors.js";
+import { userConfigOf } from "./manifest.js";
 import type { BuildNote } from "./notes.js";
 import { CONFIG_NOTE_PATH } from "./notes.js";
 
@@ -96,6 +97,59 @@ const hostSpellings = (
 				message: `${spelled} is one host's spelling of the plugin root; write \${PLUGIN_ROOT} and the build rewrites it for each target`,
 			}),
 		);
+	}
+};
+
+// A `${user_config.KEY}` placeholder, whatever stands where the key goes; anywhere, and leading an address.
+const USER_CONFIG = /\$\{user_config\.([^}]*)\}/g;
+const LEADING_USER_CONFIG = /^\$\{user_config\.([^}]*)\}/;
+
+// An issue for each server field naming an option the target does not declare, and for an address that takes its
+// scheme from an option that cannot supply one. The host would not start either server.
+const userConfigProblems = (
+	target: Target,
+	id: KnownTargetId,
+	config: PluginfinityConfig,
+	kind: "mcpServers" | "lspServers",
+	servers: Origins,
+	issues: Array<ConfigIssue>,
+): void => {
+	const takesOptions = target.manifest.keys.includes("userConfig");
+	const declared = userConfigOf(config, id) ?? {};
+	const refuse = (key: string, message: string) => issues.push(ConfigIssue.make({ key, message }));
+	for (const [name, origin, server] of servers) {
+		for (const [field, value] of Object.entries(server)) {
+			const named = strings(value).flatMap((text) => [...text.matchAll(USER_CONFIG)].map((match) => match[1] ?? ""));
+			for (const key of new Set(named)) {
+				if (Object.hasOwn(declared, key)) continue;
+				refuse(
+					`${origin}.${name}.${field}`,
+					takesOptions
+						? `\${user_config.${key}} names no option; declare ${key} under ${id}.userConfig or remove the placeholder`
+						: `\${user_config.${key}} has no value on ${id}, which takes no userConfig; override this server under ${id}.${kind} without it`,
+				);
+			}
+		}
+		const url = typeof server.url === "string" ? server.url : "";
+		const key = LEADING_USER_CONFIG.exec(url)?.[1];
+		// An undeclared key was already refused above.
+		const option = key !== undefined && Object.hasOwn(declared, key) ? declared[key] : undefined;
+		if (option === undefined) continue;
+		const at = `${origin}.${name}.url`;
+		if (option.type !== "string" || option.multiple === true) {
+			refuse(at, `the address comes from option ${key}; give it type "string" and no multiple`);
+			continue;
+		}
+		const unusable = [option.default, ...(option.options ?? [])].filter(
+			(choice) => choice !== undefined && !(typeof choice === "string" && /^https?:\/\//.test(choice)),
+		);
+		if (unusable.length > 0) {
+			const listed = [...new Set(unusable)].map((choice) => JSON.stringify(choice)).join(", ");
+			refuse(
+				at,
+				`the address comes from option ${key}; make its default and options http or https URLs, not ${listed}`,
+			);
+		}
 	}
 };
 
@@ -263,6 +317,8 @@ export const renderServers = (
 	const manifest: Record<string, unknown> = {};
 	const mcp = merged(id, config, "mcpServers");
 	const lsp = merged(id, config, "lspServers");
+	userConfigProblems(target, id, config, "mcpServers", mcp, issues);
+	userConfigProblems(target, id, config, "lspServers", lsp, issues);
 	if (mcp.length > 0) {
 		const root = rootOf(target.pluginRoot.mcp, "mcpServers", issues);
 		if (root !== undefined) {

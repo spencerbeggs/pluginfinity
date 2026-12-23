@@ -24,10 +24,10 @@ sources:
     title: ServerEnv and the reserved PLUGINFINITY_ prefix
 generated:
   by: okfit/claude-code
-  at: 2026-10-07T06:53:05Z
+  at: 2026-12-23T18:53:31Z
 x-okfit-integrity:
   generated:
-    body: cd490bae2c58769b
+    body: b8bedc4925f33fb2
 ---
 
 # Plugin source model
@@ -99,12 +99,12 @@ export default defineConfig({
 - **The `hooks/` directory** ships whole to every target, so a script can source helpers the config never names, except scripts that only another target's hooks run. Test data belongs outside it. A script outside `hooks/` ships to the targets that run it.
 - **`fallback`** says what a target that lacks the event does: `"fail"` (the default) or `"omit"`.
 - **`scripts.invoke`.** `"bash"`, the default, emits `bash "<root>/<path>"` and ignores the file mode, because this repository keeps scripts in git without the executable bit and restores it locally. `"exec"` emits the bare quoted path and fails a build whose shipped `.sh` files are not executable in the source.
-- **`mcpServers`** uses Claude Code's `.mcp.json` server shape: `command`, `args`, `env` and `cwd`, or `type` (`http` or `sse`) with `url` and `headers`. `${PLUGIN_ROOT}` is the one placeholder, in a local server's `command`, `args`, `env` values and `cwd`.[^core-config]
+- **`mcpServers`** uses Claude Code's `.mcp.json` server shape: `command`, `args`, `env` and `cwd`, or `type` (`http` or `sse`) with `url` and `headers`. A `url` starts with `http://`, `https://` or `${user_config.KEY}`, which [the host fills in](../interfaces/config.md#user-settings). `${PLUGIN_ROOT}` is the one placeholder pluginfinity rewrites, in a local server's `command`, `args`, `env` values and `cwd`.[^core-config]
 - **`lspServers`** uses Claude Code's `.lsp.json` server shape: `command` and `extensionToLanguage` (keys start with `.`) are required, and `args`, `env`, `initializationOptions`, `settings`, `workspaceFolder`, `startupTimeout`, `shutdownTimeout`, `restartOnCrash`, `maxRestarts` and `diagnostics` are optional. An unknown key fails, as it stops Claude loading the plugin. `${PLUGIN_ROOT}` is the placeholder in `command`, `args`, `env` values and `workspaceFolder`; `initializationOptions` and `settings` pass through untouched.[^core-lsp]
 - **Server `env`** keys starting with `PLUGINFINITY_` are rejected: the build injects `PLUGINFINITY_HOST`, `PLUGINFINITY_PLUGIN` and `PLUGINFINITY_LIB` into every local server.[^core-mcp]
 - **Server files ship by discovery.** Every `${PLUGIN_ROOT}/<path>` in those placeholder fields ships to the targets whose merged servers name it, so a launcher only a Copilot override names never reaches Claude. A path that is a server's whole `command` must be executable.
 - **`files`** lists plugin-relative files, or directories ending in `/`, that ship to every target, for what discovery cannot see, such as data a launcher reads. An entry must be canonical (no empty, `.` or `..` segment, not the root) and not under `builds/` or `node_modules/`. A target's own `files` ships to that target only. Why the two routes, and the server library launchers source, is in [the decision](../decisions/server-launchers-ship-by-discovery-and-files.md).[^core-config]
-- **Target overrides.** A target key's override object grows from `name` to `name`, `hooks`, `mcpServers`, `lspServers`, `monitors` and `files`, typed per target. An event under a target's `hooks` replaces the base entries for that event on that target, `[]` removes them, and a Copilot override uses Claude Code event names, plus `userPromptTransformed` and `errorOccurred`, which only Copilot has. A server under a target's `mcpServers` or `lspServers` replaces the base server of that name.
+- **Target overrides.** A target key's override object grows from `name` to `name`, `hooks`, `mcpServers`, `lspServers`, `monitors` and `files`, typed per target. The `claude` object also takes `userConfig`, which only Claude Code has. An event under a target's `hooks` replaces the base entries for that event on that target, `[]` removes them, and a Copilot override uses Claude Code event names, plus `userPromptTransformed` and `errorOccurred`, which only Copilot has. A server under a target's `mcpServers` or `lspServers` replaces the base server of that name.
 
 The current contract, before these additions, is the [config interface](../interfaces/config.md).
 

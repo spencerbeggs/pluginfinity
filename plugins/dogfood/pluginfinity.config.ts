@@ -50,6 +50,17 @@ export default defineConfig({
 		},
 	},
 	files: ["share/", "bin/dogfood-mcp.sh", "bin/dogfood-lsp.sh", "scripts/print-env.sh"],
-	claude: true,
+	claude: {
+		userConfig: {
+			api: {
+				type: "string",
+				title: "API",
+				description: "Which API the remote server uses",
+				default: "https://api.example.com/mcp",
+				options: ["https://api.example.com/mcp", "https://staging-api.example.com/mcp"],
+			},
+		},
+		mcpServers: { remote: { type: "http", url: "${user_config.api}" } },
+	},
 	copilot: { files: ["copilot-only/"] },
 });

@@ -55,6 +55,23 @@ describe("renderManifest", () => {
 		assert.notProperty(manifest, "mcpServers");
 	});
 
+	it("claude: userConfig is written as given, before the servers; copilot writes none", () => {
+		const userConfig = {
+			api: {
+				type: "string" as const,
+				title: "API",
+				description: "Which API",
+				default: "https://api.example.com/mcp",
+				options: ["https://api.example.com/mcp", "https://staging-api.example.com/mcp"],
+			},
+		};
+		const withOptions = config({ name: "n", description: "d", claude: { userConfig }, copilot: true });
+		const manifest = renderManifest(CLAUDE, "claude", withOptions, "1.0.0", { mcpServers: {} });
+		assert.deepStrictEqual(Object.keys(manifest).slice(-2), ["userConfig", "mcpServers"]);
+		assert.deepStrictEqual(manifest.userConfig, userConfig);
+		assert.notProperty(renderManifest(COPILOT, "copilot", withOptions, "1.0.0"), "userConfig");
+	});
+
 	it("unset metadata fields are left out, not written as null", () => {
 		const manifest = renderManifest(
 			CLAUDE,

@@ -7,7 +7,8 @@
 		"plugin": "pluginfinity-dogfood",
 		"mcp": "mcp__plugin_{plugin}_{server}__{tool}",
 		"servers": [
-			"dogfood"
+			"dogfood",
+			"remote"
 		],
 		"unlisted": "keep"
 	},
@@ -24,7 +25,8 @@
 			"skill-watch"
 		],
 		"servers": [
-			"dogfood"
+			"dogfood",
+			"remote"
 		]
 	},
 	"env": {

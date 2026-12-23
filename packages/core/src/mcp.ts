@@ -28,13 +28,19 @@ export const StdioMcpServer = Schema.Struct({
 });
 
 /**
- * A remote MCP server the host connects to.
+ * A remote MCP server the host connects to. The address may hold, or start
+ * with, a `${user_config.KEY}` placeholder.
  *
  * @public
  */
 export const RemoteMcpServer = Schema.Struct({
 	type: Schema.Literals(["http", "sse"]),
-	url: Schema.String.check(Schema.isPattern(/^https?:\/\//, { message: "must be an http or https URL" })),
+	url: Schema.String.check(
+		Schema.isPattern(/^(?:https?:\/\/|\$\{user_config\.[A-Za-z_]\w*\})/, {
+			// biome-ignore lint/suspicious/noTemplateCurlyInString: the placeholder an author writes
+			message: "must be an http or https URL, or take the address from ${user_config.KEY}",
+		}),
+	),
 	headers: Schema.optionalKey(Schema.Record(Schema.String, Schema.String)),
 });
 

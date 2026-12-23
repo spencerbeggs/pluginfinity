@@ -92,4 +92,5 @@ export {
 	translate,
 	unresolved,
 } from "./target.js";
+export { UserConfig, UserConfigOption } from "./user-config.js";
 export { CORE_VERSION } from "./version.js";
