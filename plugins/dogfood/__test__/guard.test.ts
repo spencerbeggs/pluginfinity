@@ -29,6 +29,13 @@ describe("the share/ write guard", () => {
 		}).pipe(Effect.scoped),
 	);
 
+	it.effect("reads the command inside an env -S string", () =>
+		Effect.gen(function* () {
+			assert.strictEqual(yield* decide("env -S 'tee share/a'"), "Deny");
+			assert.strictEqual(yield* decide("env -S 'cat share/a'"), "Allow");
+		}).pipe(Effect.scoped),
+	);
+
 	it.effect("denies a write whose target it cannot read", () =>
 		Effect.gen(function* () {
 			assert.strictEqual(yield* decide('echo x > "$TARGET"'), "Deny");
