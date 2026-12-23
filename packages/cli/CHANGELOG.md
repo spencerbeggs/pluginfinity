@@ -1,5 +1,30 @@
 # @pluginfinity/cli
 
+## 0.8.14
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @effected/bun | dependency | updated | 0.3.10 | 0.3.11 |
+| @effected/cli-kit | dependency | updated | 0.42.3 | 0.43.0 |
+| @effected/commands | dependency | updated | 0.29.0 | 0.30.0 |
+| @effected/config-file | dependency | updated | 0.43.2 | 0.44.0 |
+| @effected/glob | dependency | updated | 0.27.1 | 0.27.2 |
+| @effected/npm | dependency | updated | 0.41.1 | 0.41.2 |
+| @effected/pnpm | dependency | updated | 0.9.1 | 0.9.2 |
+| @effected/walker | dependency | updated | 0.38.1 | 0.39.0 |
+| @effected/xdg | dependency | updated | 0.36.2 | 0.37.0 |
+| @pluginfinity/engine | dependency | updated | 0.8.13 | 0.8.14 |
+
+[#206][#206]
+
+### Thanks
+
+Thanks to [@spencerbeggs](https://github.com/spencerbeggs) for their contributions!
+
+[#206]: https://github.com/spencerbeggs/pluginfinity/pull/206
+
 ## 0.8.13
 
 ### Dependencies
