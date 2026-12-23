@@ -1,5 +1,13 @@
 # @pluginfinity/hooks
 
+## 0.9.0
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @pluginfinity/core | dependency | updated | 0.6.0 | 0.7.0 |
+
 ## 0.8.14
 
 ### Maintenance
