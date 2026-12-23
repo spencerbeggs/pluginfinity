@@ -21,10 +21,10 @@ sources:
     title: The MCP and LSP encoders
 generated:
   by: okfit/claude-code
-  at: 2026-10-07T06:53:05Z
+  at: 2026-12-23T18:53:31Z
 x-okfit-integrity:
   generated:
-    body: 847dbc0acb0694c6
+    body: 235fb8d1c4d11f31
 ---
 
 # Target description
@@ -62,6 +62,7 @@ The degrade forms are a closed set owned by the engine, for now `"description-su
 | Part | `claude` | `copilot` |
 | :-- | :-- | :-- |
 | Manifest | `.claude-plugin/plugin.json` | root `plugin.json`, Agent Plugins 1.0 |
+| User settings | `userConfig` in `plugin.json` | none |
 | Skills | `skills/` | `skills/` |
 | Agents | `agents/<name>.md` | `com.github.copilot/agents/<name>.agent.md` |
 | Hooks | `hooks/hooks.json`, `command`, `timeout` | `com.github.copilot/hooks/hooks.json`, `bash`, `timeoutSec`, PascalCase names where Copilot has them |

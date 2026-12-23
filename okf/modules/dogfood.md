@@ -37,10 +37,10 @@ sources:
     title: The doctor smoke test that runs inside the fixture
 generated:
   by: okfit/claude-code
-  at: 2026-12-01T20:26:00Z
+  at: 2026-12-23T18:53:31Z
 x-okfit-integrity:
   generated:
-    body: 5a8134c6b099532a
+    body: e24ad0ca0e5d7845
 ---
 
 # dogfood plugin fixture
@@ -55,7 +55,7 @@ x-okfit-integrity:
 - It is listed under `ignore` in `.changeset/config.json`, so it is never versioned or released.[^changeset-config]
 - It is not distributed through any marketplace. It is unrelated to the `plugins/dogfood/` sandbox in the bot repository.
 
-- `pluginfinity.config.ts` is a real config: `name: "pluginfinity-dogfood"` with both `claude` and `copilot` enabled, its hooks declared (the Bash `PreToolUse` guard sets `failClosed`), two monitors and a shipped `share/` directory, an `env` block (prefix `PFDOG`, three variables, the `scripts/env-setup.sh` setup script), a working LSP stub (`bin/dogfood-lsp.sh`, shipped through `files`) and a Copilot-only `files` entry (`copilot-only/`), imported through `defineConfig` from the workspace carrier.[^config]
+- `pluginfinity.config.ts` is a real config: `name: "pluginfinity-dogfood"` with both `claude` and `copilot` enabled, its hooks declared (the Bash `PreToolUse` guard sets `failClosed`), two monitors and a shipped `share/` directory, an `env` block (prefix `PFDOG`, three variables, the `scripts/env-setup.sh` setup script), a working LSP stub (`bin/dogfood-lsp.sh`, shipped through `files`), a Claude-only `userConfig` setting `api` with a remote server at `${user_config.api}` (example.com addresses, checked by `__test__/servers.bats`) and a Copilot-only `files` entry (`copilot-only/`), imported through `defineConfig` from the workspace carrier.[^config]
 
 ## Hooks
 

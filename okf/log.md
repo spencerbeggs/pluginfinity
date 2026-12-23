@@ -1,5 +1,16 @@
 # Log
 
+## 2026-12-23
+
+* Updated @pluginfinity/core
+* Updated @pluginfinity/engine
+* Updated @pluginfinity/targets
+* Updated Claude Code plugin format
+* Updated Plugin source model
+* Updated Target description
+* Updated dogfood plugin fixture
+* Updated pluginfinity.config.ts
+
 ## 2026-12-04
 
 * Updated @pluginfinity/core
