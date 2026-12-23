@@ -154,8 +154,11 @@ const captured = <A, E, R>(ctx: HookContextShape, effect: Effect.Effect<A, E, R>
 					lines.push(args.map(String).join(" "));
 				};
 			}
-			process.stdout.write = ((chunk: unknown) => {
+			process.stdout.write = ((chunk: unknown, ...rest: ReadonlyArray<unknown>) => {
 				lines.push(String(chunk).replace(/\n$/, ""));
+				// The callback is last, after an optional encoding. A writer that waits for it, as Effect's stdio does, hangs without the call.
+				const done = rest.at(-1);
+				if (typeof done === "function") process.nextTick(done as () => void);
 				return true;
 			}) as typeof process.stdout.write;
 			return saved;

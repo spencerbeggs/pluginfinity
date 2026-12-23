@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { assert, describe, it } from "@effect/vitest";
 import { Effect, Result } from "effect";
+import { TestClock } from "effect/testing";
 import { Hook, closedResponse, encodeDecision, makeDecision } from "../src/index.js";
 import { runHookModule } from "../src/testing.js";
 import { HOOKS_VERSION } from "../src/version.js";
@@ -155,6 +156,21 @@ describe("runHook", () => {
 			});
 			assert.strictEqual(answer.stdout, "");
 			assert.isFalse(called);
+		}),
+	);
+
+	it.effect("calls the callback of a stdout write it captures, in every form of the call", () =>
+		Effect.gen(function* () {
+			const module = Hook.PreToolUse.make({ tool: "Bash" }, () =>
+				Effect.promise(async () => {
+					await new Promise<void>((resolve) => process.stdout.write("one\n", () => resolve()));
+					await new Promise<void>((resolve) => process.stdout.write("two\n", "utf8", () => resolve()));
+					return Hook.deny("no");
+				}).pipe(Effect.timeout("2 seconds"), Effect.orDie, TestClock.withLive),
+			);
+			const answer = yield* run(module, { input: preToolUse("ls"), event: "PreToolUse" });
+			assert.strictEqual(answer.stdout, DENY("claude"));
+			assert.strictEqual(errorLog(answer.state), "");
 		}),
 	);
 
