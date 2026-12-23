@@ -1,5 +1,17 @@
 # @pluginfinity/hooks
 
+## 0.9.1
+
+### Bug Fixes
+
+- A module hook's handler that waits for the callback of `process.stdout.write` no longer hangs. The runner captures those writes, and now calls the callback. [#212][#212]
+
+### Thanks
+
+Thanks to [@spencerbeggs](https://github.com/spencerbeggs) for their contributions!
+
+[#212]: https://github.com/spencerbeggs/pluginfinity/pull/212
+
 ## 0.9.0
 
 ### Dependencies

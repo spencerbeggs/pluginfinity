@@ -1,5 +1,23 @@
 # @pluginfinity/cli
 
+## 0.9.1
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @effect/platform-node | dependency | updated | 4.2.1 | 4.2.2 |
+| @pluginfinity/engine | dependency | updated | 0.9.0 | 0.9.1 |
+| effect | dependency | updated | 4.2.1 | 4.2.2 |
+
+[#212][#212]
+
+### Thanks
+
+Thanks to [@spencerbeggs](https://github.com/spencerbeggs) for their contributions!
+
+[#212]: https://github.com/spencerbeggs/pluginfinity/pull/212
+
 ## 0.9.0
 
 ### Dependencies
