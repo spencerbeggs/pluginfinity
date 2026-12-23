@@ -2,6 +2,18 @@
 	"name": "pluginfinity-dogfood",
 	"version": "0.0.0",
 	"description": "End-to-end fixture for the pluginfinity CLI",
+	"userConfig": {
+		"api": {
+			"type": "string",
+			"title": "API",
+			"description": "Which API the remote server uses",
+			"default": "https://api.example.com/mcp",
+			"options": [
+				"https://api.example.com/mcp",
+				"https://staging-api.example.com/mcp"
+			]
+		}
+	},
 	"mcpServers": {
 		"dogfood": {
 			"command": "sh",
@@ -13,6 +25,10 @@
 				"PLUGINFINITY_PLUGIN": "pluginfinity-dogfood",
 				"PLUGINFINITY_LIB": "${CLAUDE_PLUGIN_ROOT}/lib/pluginfinity"
 			}
+		},
+		"remote": {
+			"type": "http",
+			"url": "${user_config.api}"
 		}
 	},
 	"lspServers": {

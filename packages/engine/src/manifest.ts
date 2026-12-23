@@ -14,6 +14,12 @@ export const pluginName = (config: PluginfinityConfig, id: KnownTargetId): strin
 	return typeof setting === "object" && setting.name !== undefined ? setting.name : config.name;
 };
 
+/** The `userConfig` of a target that has the setting, else nothing. */
+export const userConfigOf = (config: PluginfinityConfig, id: KnownTargetId) => {
+	const setting = config[id];
+	return typeof setting === "object" && "userConfig" in setting ? setting.userConfig : undefined;
+};
+
 // Each named format turns the shared metadata into that host's record. The
 // record is total over MANIFEST_FORMATS, so a new format cannot build until it
 // has an entry here.
@@ -52,6 +58,7 @@ export const renderManifest = (
 		repository: config.repository,
 		license: config.license,
 		keywords: config.keywords,
+		userConfig: userConfigOf(config, id),
 	});
 	return Object.fromEntries(
 		target.manifest.keys.filter((key) => record[key] !== undefined).map((key) => [key, record[key]]),

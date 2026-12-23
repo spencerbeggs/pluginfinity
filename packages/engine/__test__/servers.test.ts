@@ -439,3 +439,84 @@ describe("serverFiles: reference boundaries and origins", () => {
 		assert.strictEqual(serverFiles(COPILOT, "copilot", config).owners.get("bin/o.sh"), "copilot.mcpServers.only");
 	});
 });
+
+describe("renderServers: user_config", () => {
+	const API = "https://api.example.com/mcp";
+	const option = { type: "string" as const, title: "API", description: "Which API" };
+	const ref = (key: string) => `\${user_config.${key}}`;
+	const remote = (url: string) => ({ remote: { type: "http" as const, url } });
+
+	const claudeOnly = (userConfig: Record<string, unknown>, url = ref("api")) =>
+		base({ claude: { userConfig, mcpServers: remote(url) } } as Partial<PluginfinityConfig>);
+
+	it("keeps a declared placeholder in the built address", () => {
+		const config = claudeOnly({ api: { ...option, default: API, options: [API] } });
+		const render = renderServers(CLAUDE, "claude", config, "demo", LIB);
+		assert.deepStrictEqual(render.issues, []);
+		assert.strictEqual(inline(render, "mcpServers").remote.url, ref("api"));
+	});
+
+	it("accepts an option with no default and no options", () => {
+		const render = renderServers(CLAUDE, "claude", claudeOnly({ api: option }), "demo", LIB);
+		assert.deepStrictEqual(render.issues, []);
+	});
+
+	const refusals = (render: ReturnType<typeof renderServers>) =>
+		render.issues.map((issue) => `${issue.key}: ${issue.message}`);
+
+	it("refuses an undeclared key in any server field, naming the field and where to declare it", () => {
+		const config = base({
+			claude: {
+				userConfig: { api: option },
+				mcpServers: {
+					remote: { type: "http", url: API, headers: { Authorization: `Bearer ${ref("token")}` } },
+					local: { command: "sh", args: [ref("api"), ref("constructor")] },
+				},
+				lspServers: { md: { command: "sh", env: { A: ref("a-b") }, extensionToLanguage: { ".md": "markdown" } } },
+			},
+		});
+		const issues = refusals(renderServers(CLAUDE, "claude", config, "demo", LIB));
+		assert.strictEqual(issues.length, 3);
+		assert.include(issues[0], `claude.mcpServers.remote.headers: ${ref("token")}`);
+		assert.include(issues[0], "claude.userConfig");
+		assert.include(issues[1], `claude.mcpServers.local.args: ${ref("constructor")}`);
+		assert.include(issues[2], `claude.lspServers.md.env: ${ref("a-b")}`);
+	});
+
+	it("refuses a base server's placeholder on Copilot, which declares no option", () => {
+		const config = base({ mcpServers: remote(ref("api")), claude: { userConfig: { api: option } } });
+		assert.deepStrictEqual(renderServers(CLAUDE, "claude", config, "demo", LIB).issues, []);
+		const issues = refusals(renderServers(COPILOT, "copilot", config, "demo", LIB));
+		assert.strictEqual(issues.length, 1);
+		assert.include(issues[0], "mcpServers.remote.url");
+		assert.include(issues[0], "copilot.mcpServers");
+	});
+
+	it("a Copilot override of the server lifts the refusal", () => {
+		const config = base({ mcpServers: remote(ref("api")), copilot: { mcpServers: remote(API) } });
+		assert.deepStrictEqual(renderServers(COPILOT, "copilot", config, "demo", LIB).issues, []);
+	});
+
+	const bad: ReadonlyArray<readonly [label: string, declared: Record<string, unknown>, says: string]> = [
+		["a number option", { ...option, type: "number" }, 'type "string"'],
+		["a multiple option", { ...option, multiple: true }, "multiple"],
+		["a default that is not an address", { ...option, default: "production" }, '"production"'],
+		["a choice that is not an address", { ...option, default: API, options: [API, "staging"] }, '"staging"'],
+	];
+	for (const [label, declared, says] of bad) {
+		// The address may be the option alone, or start with it: either way the option supplies the scheme.
+		for (const url of [ref("api"), `${ref("api")}/mcp`]) {
+			it(`refuses ${url} naming ${label}`, () => {
+				const issues = refusals(renderServers(CLAUDE, "claude", claudeOnly({ api: declared }, url), "demo", LIB));
+				assert.strictEqual(issues.length, 1);
+				assert.include(issues[0], "claude.mcpServers.remote.url");
+				assert.include(issues[0], says);
+			});
+		}
+	}
+
+	it("does not hold an option used later in the address to the address rules", () => {
+		const config = claudeOnly({ api: { ...option, default: "v1" } }, `https://api.example.com/${ref("api")}`);
+		assert.deepStrictEqual(renderServers(CLAUDE, "claude", config, "demo", LIB).issues, []);
+	});
+});

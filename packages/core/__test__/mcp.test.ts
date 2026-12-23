@@ -18,9 +18,22 @@ describe("McpServers", () => {
 		}),
 	);
 
+	const placeholders = [`\${user_config.api}`, `\${user_config.base}/mcp`, `https://\${user_config.host}/mcp`];
+	for (const url of placeholders) {
+		it.effect(`accepts the remote url ${url}`, () =>
+			Effect.gen(function* () {
+				const servers = { a: { type: "http" as const, url } };
+				assert.deepStrictEqual(yield* decode(servers), servers);
+			}),
+		);
+	}
+
 	const rejected: ReadonlyArray<readonly [string, unknown]> = [
 		["a remote server without a url", { a: { type: "http" } }],
 		["a non-http url", { a: { type: "http", url: "ftp://example.com" } }],
+		["a non-http url holding a placeholder", { a: { type: "http", url: `ftp://\${user_config.host}` } }],
+		["a malformed placeholder as the address", { a: { type: "http", url: `\${user_config.a-b}` } }],
+		["another placeholder as the address", { a: { type: "http", url: `\${API_URL}` } }],
 		["an unknown transport", { a: { type: "websocket", url: "https://example.com" } }],
 		["a stdio server without a command", { a: { args: ["x"] } }],
 		["a url on a stdio server", { a: { command: "bash", url: "https://example.com" } }],

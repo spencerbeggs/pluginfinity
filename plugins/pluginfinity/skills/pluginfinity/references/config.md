@@ -68,19 +68,56 @@ overrides:
   and `errorOccurred`, events only Copilot has.
 - `mcpServers`, `lspServers`: a server here replaces the base server of the same name on that host.
 - `monitors`: a monitor here replaces the base monitor of the same name on that host.
+- `userConfig` (`claude` only): the settings Claude Code asks the user for; see below.
 - `files`: extra files and directories (ending in `/`) shipped to that host only, on top of the base `files`.
   The same path rules apply: a canonical relative path, not under `builds/` or `node_modules/`. A file
   that only one host reads, such as a Copilot-only data directory, goes here instead of in the base list.
 
-No other key is accepted. In particular `env` has no per-target override, and the plugin's `description` has none: every
+No other key is accepted, and `copilot` takes no `userConfig`. In particular `env` has no per-target override, and the plugin's `description` has none: every
 manifest gets the same one, so word it for both hosts. A skill's or agent's own `description` can differ
 per host, through `targets.<id>.description` in that component's frontmatter (see
 [skills and agents](components.md)).
 
+## User settings
+
+`claude.userConfig` is written to Claude Code's `plugin.json` as given. Each key (letters, digits and `_`,
+not starting with a digit) is one setting; `${user_config.KEY}` refers to it. Copilot gets none of it.
+
+```ts
+claude: {
+  userConfig: {
+    api: {
+      type: "string",
+      title: "API",
+      description: "Which API the server uses",
+      default: "https://api.example.com/mcp",
+      options: ["https://api.example.com/mcp", "https://staging-api.example.com/mcp"],
+    },
+  },
+  mcpServers: { remote: { type: "http", url: "${user_config.api}" } },
+},
+```
+
+- `type` (`"string"`, `"number"`, `"boolean"`, `"directory"` or `"file"`), `title` and `description` are
+  required. `required`, `default`, `options`, `multiple`, `sensitive`, `min` and `max` are optional. Any
+  other key fails, because Claude Code would not load the plugin.
+- `options` is for a `string` setting without `multiple` or `sensitive`: each is 1 to 64 characters and
+  the `default` must be one of them. A plugin that uses `options` cannot be loaded at all by Claude Code
+  older than 2.1.271.
+- `min` and `max` are for a `number` setting.
+- A server may use `${user_config.KEY}` only for a key its host's `userConfig` declares. A base server is
+  built for Copilot too, which declares none, so put such a server under `claude.mcpServers` (or
+  `claude.lspServers`), or override it under `copilot`.
+- A remote server's `url` may be the placeholder or start with it. That setting must be a `string` without
+  `multiple`, and its `default` and `options` must be http or https URLs. With no value and no `default`,
+  Claude Code does not start the server.
+- Only server fields are checked. A key named in a hook, skill or agent is not.
+
 ## Servers
 
 - **An MCP server** is local, `command` with optional `args`, `env` and `cwd` (and `type: "stdio"`), or
-  remote, `type` `"http"` or `"sse"` with `url` and optional `headers`.
+  remote, `type` `"http"` or `"sse"` with `url` and optional `headers`. A `url` is http or https, or
+  holds `${user_config.KEY}` (see [user settings](#user-settings)).
 - **An LSP server** needs `command` and `extensionToLanguage` (keys start with `.`, like `".ts"`). It may
   set `args`, `env`, `initializationOptions`, `settings`, `workspaceFolder`, `startupTimeout`,
   `shutdownTimeout`, `restartOnCrash`, `maxRestarts` and `diagnostics`. Any other key fails.

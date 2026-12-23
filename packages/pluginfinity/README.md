@@ -41,6 +41,8 @@ export default defineConfig({
 
 `name` is the plugin's name for every host unless a target overrides it. A target key that is absent is not built. pluginfinity finds the nearest config by walking up from the current directory, stopping at the repository root.
 
+The `claude` key also takes `userConfig`, the settings Claude Code asks the user for. A remote MCP server can take its address from one, as `url: "${user_config.api}"`; Copilot has no such settings, so put that server under `claude.mcpServers`. The fields and their rules are in the companion plugin's [config reference](https://github.com/spencerbeggs/pluginfinity/blob/main/plugins/pluginfinity/skills/pluginfinity/references/config.md#user-settings).
+
 ## Commands
 
 | Command | Status |

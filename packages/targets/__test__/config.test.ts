@@ -92,3 +92,30 @@ describe("per-target hooks overrides", () => {
 		}),
 	);
 });
+
+describe("userConfig", () => {
+	const base = { name: "x", description: "y" };
+	const userConfig = { api: { type: "string" as const, title: "API", description: "Which API" } };
+
+	it.effect("is a claude setting, decoded as given", () =>
+		Effect.gen(function* () {
+			const config = { ...base, claude: { userConfig } };
+			assert.deepStrictEqual(yield* decode(config), config);
+		}),
+	);
+
+	it.effect("is not a copilot setting", () =>
+		Effect.gen(function* () {
+			const error = yield* Effect.flip(decode({ ...base, copilot: { userConfig } }));
+			assert.strictEqual(error._tag, "SchemaError");
+			assert.include(error.message, "userConfig");
+		}),
+	);
+
+	it.effect("is not a base field", () =>
+		Effect.gen(function* () {
+			const error = yield* Effect.flip(decode({ ...base, userConfig, claude: true }));
+			assert.strictEqual(error._tag, "SchemaError");
+		}),
+	);
+});

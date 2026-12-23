@@ -3,6 +3,7 @@ import {
 	BaseConfigFields,
 	CLAUDE_HOOK_EVENTS,
 	Hooks,
+	UserConfig,
 	makeHooks,
 	makeTargetSetting,
 } from "@pluginfinity/core";
@@ -12,11 +13,12 @@ import type { KnownTargetId } from "./registry.js";
 import { KNOWN_TARGET_IDS } from "./registry.js";
 
 /**
- * The `claude` key's value: hooks overrides use Claude Code events only.
+ * The `claude` key's value: hooks overrides use Claude Code events only, and
+ * `userConfig` declares the settings Claude Code asks the user for.
  *
  * @public
  */
-export const ClaudeSetting = makeTargetSetting(Hooks);
+export const ClaudeSetting = makeTargetSetting(Hooks, { userConfig: Schema.optionalKey(UserConfig) });
 
 /**
  * The `copilot` key's value: hooks overrides may also use Copilot's own events.
