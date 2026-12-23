@@ -1,5 +1,13 @@
 # @pluginfinity/engine
 
+## 0.9.1
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @pluginfinity/hooks | dependency | updated | 0.9.0 | 0.9.1 |
+
 ## 0.9.0
 
 ### Features
