@@ -37,10 +37,10 @@ sources:
     title: The doctor smoke test that runs inside the fixture
 generated:
   by: okfit/claude-code
-  at: 2026-12-23T18:53:31Z
+  at: 2026-12-24T16:40:36Z
 x-okfit-integrity:
   generated:
-    body: e24ad0ca0e5d7845
+    body: 4b277d3a67c358da
 ---
 
 # dogfood plugin fixture
@@ -65,7 +65,7 @@ Eight scripts under `hooks/` exercise every feature of the [hook library](../dec
 
 ## Module hook
 
-`hooks/pre-tool-use/guard.ts` is a [module hook](hooks.md) on `PreToolUse` for `Bash` (timeout 10): it denies a command that redirects or `tee`s into `share/`, which it reads with `@effected/shell` at every depth of substitution, and denies one whose target it cannot read. The build bundles it into `hooks/pre-tool-use/guard.mjs`, and ships no TypeScript. `__test__/guard.test.ts` runs it in-process through `@pluginfinity/hooks/testing`, and a `hooks.bats` test runs the built bundle through its own dispatch line. The plugin takes `@pluginfinity/hooks`, `effect`, `@effect/platform-node` and `@effected/shell` as devDependencies for it.
+`hooks/pre-tool-use/guard.ts` is a [module hook](hooks.md) on `PreToolUse` for `Bash` (timeout 10): it denies a command that redirects or `tee`s into `share/`, which it reads with `@effected/shell` at every depth of substitution and inside the script a shell is given (`bash -c`, `eval`, a here-string), and denies one whose target or script it cannot read. It also denies a command it cannot name that is given a path in `share/`, and stops its walk after 5 seconds. The build bundles it into `hooks/pre-tool-use/guard.mjs`, and ships no TypeScript. `__test__/guard.test.ts` runs it in-process through `@pluginfinity/hooks/testing`, and a `hooks.bats` test runs the built bundle through its own dispatch line. The plugin takes `@pluginfinity/hooks`, `effect`, `@effect/platform-node` and `@effected/shell` as devDependencies for it.
 
 `bench/` holds a benchmark, `pnpm bench`, that bundles the guard, the same guard with no library (`bench/raw.ts`) and with only the substring test (`bench/minimal.ts`), and probes of what the runtime is made of, and reports each one's size and start-up ([measurement](../measurements/module-hook-weight-2026-12-01.md)). It ships nothing: `bench/` is neither under `hooks/` nor in `files`, and `rolldown` is a devDependency for it.
 

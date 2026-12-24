@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-24
+
+* Updated dogfood plugin fixture
+
 ## 2026-12-23
 
 * Updated @pluginfinity/core
