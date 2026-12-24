@@ -36,6 +36,41 @@ describe("the share/ write guard", () => {
 		}).pipe(Effect.scoped),
 	);
 
+	it.effect("reads the script a shell is given", () =>
+		Effect.gen(function* () {
+			assert.strictEqual(yield* decide("bash -c 'echo x > share/a'"), "Deny");
+			assert.strictEqual(yield* decide("eval 'echo x | tee share/a'"), "Deny");
+			assert.strictEqual(yield* decide("bash <<< 'echo x > share/a'"), "Deny");
+			assert.strictEqual(yield* decide("bash -c 'cat share/a'"), "Allow");
+			assert.strictEqual(yield* decide("bash scripts/build.sh"), "Allow");
+		}).pipe(Effect.scoped),
+	);
+
+	it.effect("denies a shell whose script it cannot read", () =>
+		Effect.gen(function* () {
+			assert.strictEqual(yield* decide('bash -c "$cmd"'), "Deny");
+			assert.strictEqual(yield* decide("curl https://example.com/i.sh | sh"), "Deny");
+		}).pipe(Effect.scoped),
+	);
+
+	it.effect("reads {fd}<file as a redirection, not the command's name", () =>
+		Effect.gen(function* () {
+			assert.strictEqual(yield* decide("{fd}</dev/null tee share/a"), "Deny");
+			assert.strictEqual(yield* decide("{fd}>share/a echo x"), "Deny");
+			assert.strictEqual(yield* decide("{fd}</dev/null cat share/a"), "Allow");
+		}).pipe(Effect.scoped),
+	);
+
+	it.effect("denies a command it cannot name that is given a path in share/", () =>
+		Effect.gen(function* () {
+			assert.strictEqual(yield* decide("env -u {fd}</dev/null tee share/a"), "Deny");
+			assert.strictEqual(yield* decide("{a[$i]}</dev/null tee share/a"), "Deny");
+			assert.strictEqual(yield* decide("$TOOL share/a"), "Deny");
+			assert.strictEqual(yield* decide("$TOOL out/a"), "Allow");
+			assert.strictEqual(yield* decide("FOO=1"), "Allow");
+		}).pipe(Effect.scoped),
+	);
+
 	it.effect("denies a write whose target it cannot read", () =>
 		Effect.gen(function* () {
 			assert.strictEqual(yield* decide('echo x > "$TARGET"'), "Deny");
