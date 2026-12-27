@@ -1,5 +1,25 @@
 # @pluginfinity/engine
 
+## 0.9.4
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @effected/commands | dependency | updated | 0.31.0 | 0.31.1 |
+| @effected/glob | dependency | updated | 0.28.0 | 0.28.1 |
+| @effected/kit | dependency | updated | 0.26.0 | 0.26.1 |
+| @effected/markdown | dependency | updated | 0.46.0 | 0.46.1 |
+| @effected/semver | dependency | updated | 0.27.0 | 0.27.1 |
+| @effected/walker | dependency | updated | 0.41.0 | 0.41.1 |
+| @effected/workspaces | dependency | updated | 0.54.0 | 0.54.1 |
+| @effected/yaml | dependency | updated | 0.36.0 | 0.36.1 |
+| @pluginfinity/hooks | dependency | updated | 0.9.3 | 0.9.4 |
+
+### Thanks
+
+Thanks to [@spencerbeggs](https://github.com/spencerbeggs) for their contributions!
+
 ## 0.9.3
 
 ### Dependencies
